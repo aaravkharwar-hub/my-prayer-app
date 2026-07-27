@@ -1,0 +1,49 @@
+[
+  {
+    "id": "hanuman-manojavam",
+    "title": "Manojavam Marutatulyavegam",
+    "deity": "Hanuman",
+    "category": "Protection",
+    "tags": [
+      "protection", "fear", "courage", "strength", "confidence", "travel",
+      "travel safety", "obstacle", "evil", "negativity", "success", "wisdom"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥",
+    "transliteration": "Manojavaṃ mārutatulyavegaṃ jitendriyaṃ buddhimatāṃ variṣṭham,\nvātātmajaṃ vānarayūthamukhyaṃ śrīrāmadūtaṃ śaraṇaṃ prapadye.",
+    "english_translation": "Swift as thought, fleet as the wind, master of the senses, foremost among the wise; son of the wind-god, chief of the vanara host, the messenger of Sri Rama — in him I take refuge.",
+    "meaning": "A beloved dhyana verse to Hanuman, praising his speed, self-mastery and devotion. Recited to invoke his strength and fearless protection.",
+    "when_to_recite": "Before travel, in moments of fear, or daily (especially Tuesdays and Saturdays) for courage and protection.",
+    "benefits": "Instills courage, dispels fear, and calls on Hanuman's protection while travelling or facing hardship.",
+    "source": "Traditional Hanuman Dhyana Shloka",
+    "source_book": "Ramayana tradition",
+    "difficulty": "medium",
+    "duration": 35,
+    "audio": null
+  },
+  {
+    "id": "hanuman-chalisa-invocation",
+    "title": "Hanuman Chalisa — Opening Doha",
+    "deity": "Hanuman",
+    "category": "Protection",
+    "tags": [
+      "protection", "fear", "strength", "courage", "confidence", "devotion",
+      "travel", "evil", "negativity", "health", "wisdom", "tuesday"
+    ],
+    "original_language": "Awadhi Hindi",
+    "script": "Devanagari",
+    "original_text": "श्रीगुरु चरन सरोज रज निज मनु मुकुरु सुधारि ।\nबरनउँ रघुबर बिमल जसु जो दायकु फल चारि ॥\nबुद्धिहीन तनु जानिके सुमिरौं पवन-कुमार ।\nबल बुधि बिद्या देहु मोहिं हरहु कलेस बिकार ॥",
+    "transliteration": "Śrīguru charana saroja raja nija manu mukuru sudhāri,\nbaranaũ raghubara bimala jasu jo dāyaku phala chāri.\nBuddhihīna tanu jānike sumirauṃ pavana-kumāra,\nbala budhi bidyā dehu mohiṃ harahu kalesa bikāra.",
+    "english_translation": "Cleansing the mirror of my mind with the dust of my Guru's lotus feet, I sing the pure glory of Sri Rama, the best of the Raghus, who bestows the four fruits of life. Knowing myself to be without wit, I remember you, O son of the Wind. Grant me strength, intelligence and knowledge, and remove my afflictions and impurities.",
+    "meaning": "The opening couplets (dohas) of Tulsidas's Hanuman Chalisa, a forty-verse hymn of devotion. These lines set the prayer's intent: to ask Hanuman for strength, wisdom and relief from troubles.",
+    "when_to_recite": "As the opening of the full Hanuman Chalisa, or on its own on Tuesdays and Saturdays and in times of difficulty.",
+    "benefits": "Traditionally recited for protection, courage, and removal of troubles and negativity.",
+    "source": "Tulsidas",
+    "source_book": "Hanuman Chalisa",
+    "verse": "Opening dohas",
+    "difficulty": "medium",
+    "duration": 40,
+    "audio": null
+  }
+]

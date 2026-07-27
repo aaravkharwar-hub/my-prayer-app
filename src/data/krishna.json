@@ -1,0 +1,48 @@
+[
+  {
+    "id": "krishna-hare-krishna",
+    "title": "Hare Krishna Maha Mantra",
+    "deity": "Krishna",
+    "category": "Peace",
+    "tags": [
+      "peace", "joy", "devotion", "chant", "japa", "kirtan", "calm", "love",
+      "surrender", "meditation", "daily"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे ।\nहरे राम हरे राम राम राम हरे हरे ॥",
+    "transliteration": "Hare Kṛṣṇa Hare Kṛṣṇa, Kṛṣṇa Kṛṣṇa Hare Hare,\nHare Rāma Hare Rāma, Rāma Rāma Hare Hare.",
+    "english_translation": "O all-attractive Lord (Krishna), O reservoir of pleasure (Rama), O divine energy of the Lord (Hara) — please engage me in your loving service.",
+    "meaning": "The Maha Mantra ('great mantra'), a call to the divine names of Krishna and Rama. Sung in kirtan and repeated as japa, it is prized for its simplicity and joy.",
+    "when_to_recite": "As japa or group singing (kirtan) anytime; a gentle, uplifting daily practice.",
+    "benefits": "Lifts the heart, cultivates devotion and joy, and calms a restless mind.",
+    "source": "Vaishnava tradition",
+    "source_book": "Kali-Santarana Upanishad",
+    "difficulty": "short",
+    "duration": 12,
+    "audio": null
+  },
+  {
+    "id": "krishna-vasudeva-sutam",
+    "title": "Vasudeva Sutam Devam",
+    "deity": "Krishna",
+    "category": "Daily Life",
+    "tags": [
+      "devotion", "morning", "daily", "blessing", "protection", "guru", "peace",
+      "children", "birthday", "surrender"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥",
+    "transliteration": "Vasudevasutaṃ devaṃ kaṃsacāṇūramardanam,\ndevakīparamānandaṃ kṛṣṇaṃ vande jagadgurum.",
+    "english_translation": "I bow to Krishna, the divine son of Vasudeva, destroyer of Kamsa and Chanura, the supreme bliss of Devaki, the teacher of the whole world.",
+    "meaning": "A classic salutation to Krishna as the world-teacher (Jagadguru), recalling the joy of his birth. A favourite morning verse and a blessing for children.",
+    "when_to_recite": "In the morning, on Janmashtami, or as a blessing for a child or a birthday.",
+    "benefits": "Invokes Krishna's blessing and joy; a gentle, auspicious way to begin the day.",
+    "source": "Traditional Krishna Dhyana Shloka",
+    "source_book": "Srimad Bhagavatam tradition",
+    "difficulty": "short",
+    "duration": 22,
+    "audio": null
+  }
+]

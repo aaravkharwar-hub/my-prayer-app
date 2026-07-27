@@ -1,0 +1,50 @@
+[
+  {
+    "id": "shiva-mahamrityunjaya",
+    "title": "Mahamrityunjaya Mantra",
+    "deity": "Shiva",
+    "category": "Health",
+    "tags": [
+      "health", "healing", "illness", "sickness", "fear", "death", "protection",
+      "longevity", "recovery", "surgery", "hospital", "peace", "anxiety", "immortality"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् ।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॥",
+    "transliteration": "Oṃ tryambakaṃ yajāmahe sugandhiṃ puṣṭivardhanam,\nurvārukam iva bandhanān mṛtyor mukṣīya māmṛtāt.",
+    "english_translation": "We worship the three-eyed one (Shiva), who is fragrant and who nourishes all beings. As the ripe cucumber is freed from its stem, may he free us from death for the sake of immortality — but not from immortality.",
+    "meaning": "One of the most revered Vedic mantras, addressed to Rudra-Shiva. It is a prayer for healing, longevity and release from fear of death, often recited for someone who is unwell.",
+    "when_to_recite": "During illness, before surgery, for the recovery of the sick, or daily for wellbeing and protection. Often repeated 108 times.",
+    "benefits": "Believed to promote healing, longevity, and freedom from fear; brings deep calm to the reciter and the ailing.",
+    "source": "Rishi Vasishtha (Vedic)",
+    "source_book": "Rig Veda",
+    "chapter": "Mandala 7",
+    "verse": "59.12",
+    "difficulty": "medium",
+    "duration": 40,
+    "audio": null
+  },
+  {
+    "id": "shiva-panchakshara",
+    "title": "Om Namah Shivaya",
+    "deity": "Shiva",
+    "category": "Meditation",
+    "tags": [
+      "meditation", "peace", "calm", "chant", "japa", "surrender", "daily",
+      "protection", "anxiety", "stress", "focus", "five syllables"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ नमः शिवाय ॥",
+    "transliteration": "Oṃ Namaḥ Śivāya.",
+    "english_translation": "Om. I bow to Shiva (the auspicious one).",
+    "meaning": "The Panchakshara — the 'five-syllable' mantra (na-mah-shi-va-ya). One of the simplest and most profound mantras, expressing surrender to the auspicious Self.",
+    "when_to_recite": "Anytime as meditation or japa; especially in the morning, evening, and on Mondays and Shivaratri.",
+    "benefits": "Calms the mind, deepens meditation, and is ideal for continuous mental repetition through the day.",
+    "source": "Vedic / Shaiva tradition",
+    "source_book": "Yajur Veda (Shri Rudram) & Shiva Purana",
+    "difficulty": "short",
+    "duration": 6,
+    "audio": null
+  }
+]

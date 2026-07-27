@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theme tokens as space-separated RGB channels so Tailwind's `<alpha-value>`
+ * modifier works (e.g. `bg-ink/5`). Light is the default; `.dark` on <html>
+ * swaps to the dark palette. Values mirror the editorial source design.
+ */
+:root {
+  --paper: 250 248 243;
+  --surface: 255 254 250;
+  --ink: 34 34 34;
+  --muted: 90 88 82;
+  --line: 232 227 216;
+  --accent: 176 141 87;
+  --accent-soft: 214 190 152;
+  --danger: 163 74 46;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --paper: 21 21 23;
+  --surface: 28 28 31;
+  --ink: 232 230 224;
+  --muted: 168 164 156;
+  --line: 46 46 50;
+  --accent: 198 165 116;
+  --accent-soft: 120 100 68;
+  --danger: 208 138 110;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+  }
+  * {
+    border-color: rgb(var(--line));
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.25);
+  }
+}

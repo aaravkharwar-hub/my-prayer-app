@@ -1,0 +1,49 @@
+[
+  {
+    "id": "ganesh-vakratunda",
+    "title": "Vakratunda Mahakaya",
+    "deity": "Ganesha",
+    "category": "Success",
+    "tags": [
+      "beginning", "start", "new", "obstacle", "obstacles", "remove obstacles",
+      "success", "exam", "business", "new house", "wedding", "auspicious",
+      "focus", "concentration", "wisdom"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥",
+    "transliteration": "Vakratuṇḍa mahākāya sūryakoṭi samaprabha,\nnirvighnaṃ kuru me deva sarvakāryeṣu sarvadā.",
+    "english_translation": "O Lord with the curved trunk and mighty body, whose radiance equals ten million suns, please make all my endeavours free of obstacles, always.",
+    "meaning": "The classic invocation recited before beginning any task, worship, or journey. Ganesha is Vighnaharta, the remover of obstacles; this verse asks that every undertaking proceed smoothly.",
+    "when_to_recite": "At the start of any new venture, exam, journey, ceremony, or day. Traditionally chanted before all other prayers.",
+    "benefits": "Clears obstacles from new beginnings, steadies the mind, and invites an auspicious start.",
+    "source": "Traditional Ganesha invocation",
+    "source_book": "Ganesha Dhyana Shloka",
+    "difficulty": "short",
+    "duration": 20,
+    "audio": null
+  },
+  {
+    "id": "ganesh-om-gam",
+    "title": "Om Gam Ganapataye Namaha",
+    "deity": "Ganesha",
+    "category": "Success",
+    "tags": [
+      "obstacle", "obstacles", "beginning", "success", "focus", "concentration",
+      "exam", "business", "new business", "wisdom", "chant", "japa", "seed mantra"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ गं गणपतये नमः ॥",
+    "transliteration": "Oṃ Gaṃ Gaṇapataye Namaḥ.",
+    "english_translation": "Om. Salutations to Ganapati (Ganesha), the lord of all.",
+    "meaning": "The root (mula) mantra of Ganesha. 'Gam' is his seed syllable (bija). Simple enough to repeat as japa on a mala.",
+    "when_to_recite": "As repeated japa (108 times), or before any important task requiring a clear, focused mind.",
+    "benefits": "Removes obstacles, sharpens focus, and is easy to memorise for daily practice.",
+    "source": "Traditional Ganapati mula mantra",
+    "source_book": "Ganapati Upanishad tradition",
+    "difficulty": "short",
+    "duration": 8,
+    "audio": null
+  }
+]

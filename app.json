@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Shruti",
+    "slug": "shruti",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "shruti",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.shruti.app"
+    },
+    "android": {
+      "package": "com.shruti.app"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

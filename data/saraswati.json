@@ -1,0 +1,49 @@
+[
+  {
+    "id": "saraswati-vandana",
+    "title": "Saraswati Vandana (Ya Kundendu)",
+    "deity": "Saraswati",
+    "category": "Education",
+    "tags": [
+      "exam", "education", "learning", "students", "student", "study", "memory",
+      "knowledge", "wisdom", "music", "arts", "speech", "intelligence", "focus",
+      "concentration"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना ।\nया ब्रह्माच्युत शंकरप्रभृतिभिर्देवैः सदा वन्दिता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा ॥",
+    "transliteration": "Yā kundendu tuṣārahāra dhavalā yā śubhravastrāvṛtā,\nyā vīṇāvaradaṇḍamaṇḍitakarā yā śvetapadmāsanā,\nyā brahmācyuta śaṅkaraprabhṛtibhir devaiḥ sadā vanditā,\nsā māṃ pātu sarasvatī bhagavatī niḥśeṣajāḍyāpahā.",
+    "english_translation": "She who is white as the jasmine, the moon and a garland of dew; who is clad in spotless robes; whose hands are adorned by the vina; who is seated on a white lotus; who is ever worshipped by Brahma, Vishnu, Shiva and the other gods — may that Goddess Saraswati, who removes all dullness and ignorance, protect me.",
+    "meaning": "The most widely recited prayer to Saraswati, goddess of learning, speech and the arts. Students invoke her to dispel mental dullness before study and examinations.",
+    "when_to_recite": "Before study, examinations, performances, or the start of the school day. Recited on Vasant Panchami.",
+    "benefits": "Sharpens memory and intellect, dispels mental dullness, and blesses study, speech and the arts.",
+    "source": "Traditional Saraswati Stotra",
+    "source_book": "Saraswati Stotram",
+    "difficulty": "medium",
+    "duration": 45,
+    "audio": null
+  },
+  {
+    "id": "saraswati-namastubhyam",
+    "title": "Saraswati Namastubhyam",
+    "deity": "Saraswati",
+    "category": "Education",
+    "tags": [
+      "exam", "education", "learning", "students", "student", "study", "knowledge",
+      "wisdom", "memory", "success", "wish", "focus"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "सरस्वति नमस्तुभ्यं वरदे कामरूपिणि ।\nविद्यारम्भं करिष्यामि सिद्धिर्भवतु मे सदा ॥",
+    "transliteration": "Sarasvati namastubhyaṃ varade kāmarūpiṇi,\nvidyārambhaṃ kariṣyāmi siddhir bhavatu me sadā.",
+    "english_translation": "Salutations to you, O Saraswati, granter of boons, fulfiller of wishes. I begin my studies; may I always meet with success.",
+    "meaning": "A short prayer traditionally said by students at the very start of learning something new, asking the goddess for success in their studies.",
+    "when_to_recite": "At the beginning of study, a new subject, or an exam.",
+    "benefits": "Invokes success in learning and steadies the student's mind before study.",
+    "source": "Traditional student invocation",
+    "source_book": "Saraswati Prarthana",
+    "difficulty": "short",
+    "duration": 18,
+    "audio": null
+  }
+]

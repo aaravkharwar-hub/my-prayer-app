@@ -1,0 +1,2557 @@
+
+
+===== FILE: package.json =====
+
+{
+  "name": "shruti",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "@react-navigation/native": "^6.1.18",
+    "@react-navigation/native-stack": "^6.11.0",
+    "@react-navigation/bottom-tabs": "^6.6.1",
+    "@shopify/flash-list": "1.7.1",
+    "expo": "~51.0.28",
+    "expo-clipboard": "~6.0.3",
+    "expo-status-bar": "~1.12.1",
+    "lucide-react-native": "^0.427.0",
+    "minisearch": "^7.1.0",
+    "react": "18.2.0",
+    "react-native": "0.74.5",
+    "react-native-gesture-handler": "~2.16.1",
+    "react-native-safe-area-context": "4.10.5",
+    "react-native-screens": "3.31.1",
+    "react-native-svg": "15.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "~18.2.79",
+    "babel-plugin-module-resolver": "^5.0.2",
+    "typescript": "~5.3.3"
+  },
+  "private": true
+}
+
+
+===== FILE: app.json =====
+
+{
+  "expo": {
+    "name": "Shruti",
+    "slug": "shruti",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "shruti",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.shruti.app"
+    },
+    "android": {
+      "package": "com.shruti.app"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
+
+
+===== FILE: tsconfig.json =====
+
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}
+
+
+===== FILE: babel.config.js =====
+
+module.exports = function (api) {
+  api.cache(true);
+  return {
+    presets: ['babel-preset-expo'],
+    plugins: [
+      [
+        'module-resolver',
+        {
+          alias: {
+            '@': './src',
+          },
+        },
+      ],
+    ],
+  };
+};
+
+
+===== FILE: index.ts =====
+
+import { registerRootComponent } from 'expo';
+import App from './App';
+
+registerRootComponent(App);
+
+
+===== FILE: App.tsx =====
+
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AppProvider, useApp } from '@/store/AppContext';
+import { RootNavigator } from '@/navigation/RootNavigator';
+
+function Root() {
+  const { ready, isDark, colors } = useApp();
+
+  if (!ready) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <RootNavigator />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppProvider>
+          <Root />
+        </AppProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+
+===== FILE: src/types/prayer.ts =====
+
+/**
+ * The canonical shape of a prayer record. Every entry in every /data JSON file
+ * must conform to this. Optional fields may be omitted per entry.
+ */
+export type Difficulty = 'short' | 'medium' | 'long';
+
+export interface Prayer {
+  /** Stable unique id, e.g. "ganesh-vakratunda". Never reuse or change. */
+  id: string;
+  title: string;
+  deity: string;
+  /** Primary situational category, e.g. "Protection", "Education". */
+  category: string;
+  /** Free-form keywords that power search. Lowercase, singular preferred. */
+  tags: string[];
+
+  original_language: string; // e.g. "Sanskrit"
+  script: string; // e.g. "Devanagari"
+
+  original_text: string;
+  transliteration: string;
+  english_translation: string;
+  meaning: string;
+
+  when_to_recite: string;
+  benefits: string;
+
+  /** Attribution / tradition, e.g. "Tulsidas". */
+  source: string;
+  /** Named text, e.g. "Rig Veda". */
+  source_book: string;
+  chapter?: string;
+  verse?: string;
+
+  /** Optional bundled audio require() key; null when none. */
+  audio?: string | null;
+
+  difficulty: Difficulty;
+  /** Estimated recitation time in seconds. */
+  duration: number;
+}
+
+/** A search hit: the prayer plus engine metadata. */
+export interface SearchHit {
+  prayer: Prayer;
+  score: number;
+  /** Which tokens/tags matched, for UI highlighting/debug. */
+  terms: string[];
+}
+
+
+===== FILE: src/data/index.ts =====
+
+import type { Prayer } from '@/types/prayer';
+
+// ---------------------------------------------------------------------------
+// PRAYER REGISTRY
+//
+// To add a new prayer collection: drop a `whatever.json` file in this folder
+// (an array of Prayer objects) and add ONE import + one spread entry below.
+//
+// Metro bundles JSON statically, so a require/import line is unavoidable — but
+// this is the ONLY code you touch. Nothing else in the app needs changing.
+// ---------------------------------------------------------------------------
+
+import ganesh from './ganesh.json';
+import saraswati from './saraswati.json';
+import shiva from './shiva.json';
+import vishnu from './vishnu.json';
+import lakshmi from './lakshmi.json';
+import hanuman from './hanuman.json';
+import devi from './devi.json';
+import krishna from './krishna.json';
+import rama from './rama.json';
+import universal from './universal.json';
+
+const collections: Prayer[][] = [
+  ganesh as Prayer[],
+  saraswati as Prayer[],
+  shiva as Prayer[],
+  vishnu as Prayer[],
+  lakshmi as Prayer[],
+  hanuman as Prayer[],
+  devi as Prayer[],
+  krishna as Prayer[],
+  rama as Prayer[],
+  universal as Prayer[],
+];
+
+/** Flat, de-duplicated list of every prayer in the app. */
+export const PRAYERS: Prayer[] = dedupeById(collections.flat());
+
+/** O(1) lookup by id. */
+export const PRAYER_BY_ID: Map<string, Prayer> = new Map(
+  PRAYERS.map((p) => [p.id, p])
+);
+
+export function getPrayerById(id: string): Prayer | undefined {
+  return PRAYER_BY_ID.get(id);
+}
+
+function dedupeById(list: Prayer[]): Prayer[] {
+  const seen = new Set<string>();
+  const out: Prayer[] = [];
+  for (const p of list) {
+    if (seen.has(p.id)) {
+      if (__DEV__) console.warn(`[data] Duplicate prayer id skipped: ${p.id}`);
+      continue;
+    }
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out;
+}
+
+
+===== FILE: src/data/taxonomy.ts =====
+
+import type { FilterType } from '@/navigation/types';
+
+/** Home-screen quick chips: label shown, query fired into search. */
+export const QUICK_CHIPS: { label: string; query: string }[] = [
+  { label: 'Exam', query: 'exam' },
+  { label: 'Health', query: 'health' },
+  { label: 'Travel', query: 'travel' },
+  { label: 'Money', query: 'money' },
+  { label: 'Peace', query: 'peace' },
+  { label: 'Protection', query: 'protection' },
+  { label: 'Sleep', query: 'sleep' },
+  { label: 'Morning', query: 'morning' },
+  { label: 'Business', query: 'business' },
+  { label: 'Fear', query: 'fear' },
+];
+
+export const CATEGORIES = [
+  'Health', 'Career', 'Education', 'Relationships', 'Wealth', 'Protection',
+  'Peace', 'Festivals', 'Daily Life', 'Travel', 'Meditation', 'Children',
+  'Pregnancy', 'Death & Mourning', 'Success', 'Confidence', 'Anxiety',
+];
+
+export const DEITIES = [
+  'Ganesha', 'Shiva', 'Vishnu', 'Lakshmi', 'Durga', 'Hanuman',
+  'Saraswati', 'Krishna', 'Rama', 'Universal',
+];
+
+export const LANGUAGES = [
+  'Sanskrit', 'Hindi', 'Awadhi Hindi', 'Tamil', 'Telugu', 'Kannada',
+  'Malayalam', 'Gujarati', 'Marathi', 'English',
+];
+
+export const DIFFICULTIES = ['short', 'medium', 'long'];
+
+export const BROWSE_SECTIONS: {
+  title: string;
+  type: FilterType;
+  values: string[];
+}[] = [
+  { title: 'By Situation', type: 'category', values: CATEGORIES },
+  { title: 'By Deity', type: 'deity', values: DEITIES },
+  { title: 'By Language', type: 'language', values: LANGUAGES },
+  { title: 'By Length', type: 'difficulty', values: DIFFICULTIES },
+];
+
+
+===== FILE: src/data/ganesh.json =====
+
+[
+  {
+    "id": "ganesh-vakratunda",
+    "title": "Vakratunda Mahakaya",
+    "deity": "Ganesha",
+    "category": "Success",
+    "tags": [
+      "beginning", "start", "new", "obstacle", "obstacles", "remove obstacles",
+      "success", "exam", "business", "new house", "wedding", "auspicious",
+      "focus", "concentration", "wisdom"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥",
+    "transliteration": "Vakratuṇḍa mahākāya sūryakoṭi samaprabha,\nnirvighnaṃ kuru me deva sarvakāryeṣu sarvadā.",
+    "english_translation": "O Lord with the curved trunk and mighty body, whose radiance equals ten million suns, please make all my endeavours free of obstacles, always.",
+    "meaning": "The classic invocation recited before beginning any task, worship, or journey. Ganesha is Vighnaharta, the remover of obstacles; this verse asks that every undertaking proceed smoothly.",
+    "when_to_recite": "At the start of any new venture, exam, journey, ceremony, or day. Traditionally chanted before all other prayers.",
+    "benefits": "Clears obstacles from new beginnings, steadies the mind, and invites an auspicious start.",
+    "source": "Traditional Ganesha invocation",
+    "source_book": "Ganesha Dhyana Shloka",
+    "difficulty": "short",
+    "duration": 20,
+    "audio": null
+  },
+  {
+    "id": "ganesh-om-gam",
+    "title": "Om Gam Ganapataye Namaha",
+    "deity": "Ganesha",
+    "category": "Success",
+    "tags": [
+      "obstacle", "obstacles", "beginning", "success", "focus", "concentration",
+      "exam", "business", "new business", "wisdom", "chant", "japa", "seed mantra"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ गं गणपतये नमः ॥",
+    "transliteration": "Oṃ Gaṃ Gaṇapataye Namaḥ.",
+    "english_translation": "Om. Salutations to Ganapati (Ganesha), the lord of all.",
+    "meaning": "The root (mula) mantra of Ganesha. 'Gam' is his seed syllable (bija). Simple enough to repeat as japa on a mala.",
+    "when_to_recite": "As repeated japa (108 times), or before any important task requiring a clear, focused mind.",
+    "benefits": "Removes obstacles, sharpens focus, and is easy to memorise for daily practice.",
+    "source": "Traditional Ganapati mula mantra",
+    "source_book": "Ganapati Upanishad tradition",
+    "difficulty": "short",
+    "duration": 8,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/saraswati.json =====
+
+[
+  {
+    "id": "saraswati-vandana",
+    "title": "Saraswati Vandana (Ya Kundendu)",
+    "deity": "Saraswati",
+    "category": "Education",
+    "tags": [
+      "exam", "education", "learning", "students", "student", "study", "memory",
+      "knowledge", "wisdom", "music", "arts", "speech", "intelligence", "focus",
+      "concentration"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता\nया वीणावरदण्डमण्डितकरा या श्वेतपद्मासना ।\nया ब्रह्माच्युत शंकरप्रभृतिभिर्देवैः सदा वन्दिता\nसा मां पातु सरस्वती भगवती निःशेषजाड्यापहा ॥",
+    "transliteration": "Yā kundendu tuṣārahāra dhavalā yā śubhravastrāvṛtā,\nyā vīṇāvaradaṇḍamaṇḍitakarā yā śvetapadmāsanā,\nyā brahmācyuta śaṅkaraprabhṛtibhir devaiḥ sadā vanditā,\nsā māṃ pātu sarasvatī bhagavatī niḥśeṣajāḍyāpahā.",
+    "english_translation": "She who is white as the jasmine, the moon and a garland of dew; who is clad in spotless robes; whose hands are adorned by the vina; who is seated on a white lotus; who is ever worshipped by Brahma, Vishnu, Shiva and the other gods — may that Goddess Saraswati, who removes all dullness and ignorance, protect me.",
+    "meaning": "The most widely recited prayer to Saraswati, goddess of learning, speech and the arts. Students invoke her to dispel mental dullness before study and examinations.",
+    "when_to_recite": "Before study, examinations, performances, or the start of the school day. Recited on Vasant Panchami.",
+    "benefits": "Sharpens memory and intellect, dispels mental dullness, and blesses study, speech and the arts.",
+    "source": "Traditional Saraswati Stotra",
+    "source_book": "Saraswati Stotram",
+    "difficulty": "medium",
+    "duration": 45,
+    "audio": null
+  },
+  {
+    "id": "saraswati-namastubhyam",
+    "title": "Saraswati Namastubhyam",
+    "deity": "Saraswati",
+    "category": "Education",
+    "tags": [
+      "exam", "education", "learning", "students", "student", "study", "knowledge",
+      "wisdom", "memory", "success", "wish", "focus"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "सरस्वति नमस्तुभ्यं वरदे कामरूपिणि ।\nविद्यारम्भं करिष्यामि सिद्धिर्भवतु मे सदा ॥",
+    "transliteration": "Sarasvati namastubhyaṃ varade kāmarūpiṇi,\nvidyārambhaṃ kariṣyāmi siddhir bhavatu me sadā.",
+    "english_translation": "Salutations to you, O Saraswati, granter of boons, fulfiller of wishes. I begin my studies; may I always meet with success.",
+    "meaning": "A short prayer traditionally said by students at the very start of learning something new, asking the goddess for success in their studies.",
+    "when_to_recite": "At the beginning of study, a new subject, or an exam.",
+    "benefits": "Invokes success in learning and steadies the student's mind before study.",
+    "source": "Traditional student invocation",
+    "source_book": "Saraswati Prarthana",
+    "difficulty": "short",
+    "duration": 18,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/shiva.json =====
+
+[
+  {
+    "id": "shiva-mahamrityunjaya",
+    "title": "Mahamrityunjaya Mantra",
+    "deity": "Shiva",
+    "category": "Health",
+    "tags": [
+      "health", "healing", "illness", "sickness", "fear", "death", "protection",
+      "longevity", "recovery", "surgery", "hospital", "peace", "anxiety", "immortality"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् ।\nउर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॥",
+    "transliteration": "Oṃ tryambakaṃ yajāmahe sugandhiṃ puṣṭivardhanam,\nurvārukam iva bandhanān mṛtyor mukṣīya māmṛtāt.",
+    "english_translation": "We worship the three-eyed one (Shiva), who is fragrant and who nourishes all beings. As the ripe cucumber is freed from its stem, may he free us from death for the sake of immortality — but not from immortality.",
+    "meaning": "One of the most revered Vedic mantras, addressed to Rudra-Shiva. It is a prayer for healing, longevity and release from fear of death, often recited for someone who is unwell.",
+    "when_to_recite": "During illness, before surgery, for the recovery of the sick, or daily for wellbeing and protection. Often repeated 108 times.",
+    "benefits": "Believed to promote healing, longevity, and freedom from fear; brings deep calm to the reciter and the ailing.",
+    "source": "Rishi Vasishtha (Vedic)",
+    "source_book": "Rig Veda",
+    "chapter": "Mandala 7",
+    "verse": "59.12",
+    "difficulty": "medium",
+    "duration": 40,
+    "audio": null
+  },
+  {
+    "id": "shiva-panchakshara",
+    "title": "Om Namah Shivaya",
+    "deity": "Shiva",
+    "category": "Meditation",
+    "tags": [
+      "meditation", "peace", "calm", "chant", "japa", "surrender", "daily",
+      "protection", "anxiety", "stress", "focus", "five syllables"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ नमः शिवाय ॥",
+    "transliteration": "Oṃ Namaḥ Śivāya.",
+    "english_translation": "Om. I bow to Shiva (the auspicious one).",
+    "meaning": "The Panchakshara — the 'five-syllable' mantra (na-mah-shi-va-ya). One of the simplest and most profound mantras, expressing surrender to the auspicious Self.",
+    "when_to_recite": "Anytime as meditation or japa; especially in the morning, evening, and on Mondays and Shivaratri.",
+    "benefits": "Calms the mind, deepens meditation, and is ideal for continuous mental repetition through the day.",
+    "source": "Vedic / Shaiva tradition",
+    "source_book": "Yajur Veda (Shri Rudram) & Shiva Purana",
+    "difficulty": "short",
+    "duration": 6,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/vishnu.json =====
+
+[
+  {
+    "id": "vishnu-om-namo-narayanaya",
+    "title": "Om Namo Narayanaya",
+    "deity": "Vishnu",
+    "category": "Peace",
+    "tags": [
+      "peace", "surrender", "chant", "japa", "protection", "refuge", "calm",
+      "daily", "meditation", "eight syllables"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ नमो नारायणाय ॥",
+    "transliteration": "Oṃ Namo Nārāyaṇāya.",
+    "english_translation": "Om. Salutations to Narayana (Vishnu), the refuge of all beings.",
+    "meaning": "The Ashtakshara — the eight-syllable mantra of Vishnu-Narayana, the sustainer who rests upon the cosmic waters. A mantra of refuge and surrender.",
+    "when_to_recite": "As daily japa, in times of difficulty when seeking refuge, or as a settling practice before sleep.",
+    "benefits": "Cultivates surrender and inner security, steadies the emotions, and invites protection.",
+    "source": "Vedic / Vaishnava tradition",
+    "source_book": "Narayana Upanishad tradition",
+    "difficulty": "short",
+    "duration": 7,
+    "audio": null
+  },
+  {
+    "id": "vishnu-shantakaram",
+    "title": "Shantakaram Bhujagashayanam",
+    "deity": "Vishnu",
+    "category": "Peace",
+    "tags": [
+      "peace", "calm", "anxiety", "sleep", "protection", "meditation", "prosperity",
+      "wellbeing", "evening", "surrender"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं\nविश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।\nलक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं\nवन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥",
+    "transliteration": "Śāntākāraṃ bhujagaśayanaṃ padmanābhaṃ sureśaṃ,\nviśvādhāraṃ gaganasadṛśaṃ meghavarṇaṃ śubhāṅgam,\nlakṣmīkāntaṃ kamalanayanaṃ yogibhir dhyānagamyaṃ,\nvande viṣṇuṃ bhavabhayaharaṃ sarvalokaikanātham.",
+    "english_translation": "I bow to Vishnu — of peaceful form, resting on the serpent Shesha, from whose navel springs the lotus, lord of the gods; the support of the universe, vast as the sky, dark as a cloud, of auspicious limbs; the beloved of Lakshmi, lotus-eyed, attainable by yogis in meditation; the remover of the fears of worldly existence, the one lord of all the worlds.",
+    "meaning": "A serene meditation-verse (dhyana shloka) picturing Vishnu at rest, radiating peace. Often recited at the close of worship.",
+    "when_to_recite": "In the evening, at the end of prayers, or before sleep to settle the mind.",
+    "benefits": "Instills deep calm, dissolves worldly fear and anxiety, and prepares the mind for rest or meditation.",
+    "source": "Traditional Vishnu Dhyana Shloka",
+    "source_book": "Vishnu Dhyanam",
+    "difficulty": "medium",
+    "duration": 50,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/lakshmi.json =====
+
+[
+  {
+    "id": "lakshmi-shreem-mahalakshmi",
+    "title": "Om Shreem Mahalakshmyai Namaha",
+    "deity": "Lakshmi",
+    "category": "Wealth",
+    "tags": [
+      "wealth", "money", "prosperity", "abundance", "business", "new business",
+      "career", "success", "fortune", "home", "new house", "chant", "japa", "diwali"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ श्रीं महालक्ष्म्यै नमः ॥",
+    "transliteration": "Oṃ Śrīṃ Mahālakṣmyai Namaḥ.",
+    "english_translation": "Om. Salutations to Mahalakshmi, the great goddess of abundance and wellbeing.",
+    "meaning": "The seed-mantra of Lakshmi. 'Shreem' is her bija, invoking not only material wealth but wellbeing, harmony and grace in every form.",
+    "when_to_recite": "As daily japa, before starting a business, on Fridays, and especially on Diwali (Lakshmi Puja).",
+    "benefits": "Invites prosperity, abundance and auspiciousness into home, work and life.",
+    "source": "Traditional Lakshmi bija mantra",
+    "source_book": "Shri Suktam tradition",
+    "difficulty": "short",
+    "duration": 8,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/hanuman.json =====
+
+[
+  {
+    "id": "hanuman-manojavam",
+    "title": "Manojavam Marutatulyavegam",
+    "deity": "Hanuman",
+    "category": "Protection",
+    "tags": [
+      "protection", "fear", "courage", "strength", "confidence", "travel",
+      "travel safety", "obstacle", "evil", "negativity", "success", "wisdom"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।\nवातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥",
+    "transliteration": "Manojavaṃ mārutatulyavegaṃ jitendriyaṃ buddhimatāṃ variṣṭham,\nvātātmajaṃ vānarayūthamukhyaṃ śrīrāmadūtaṃ śaraṇaṃ prapadye.",
+    "english_translation": "Swift as thought, fleet as the wind, master of the senses, foremost among the wise; son of the wind-god, chief of the vanara host, the messenger of Sri Rama — in him I take refuge.",
+    "meaning": "A beloved dhyana verse to Hanuman, praising his speed, self-mastery and devotion. Recited to invoke his strength and fearless protection.",
+    "when_to_recite": "Before travel, in moments of fear, or daily (especially Tuesdays and Saturdays) for courage and protection.",
+    "benefits": "Instills courage, dispels fear, and calls on Hanuman's protection while travelling or facing hardship.",
+    "source": "Traditional Hanuman Dhyana Shloka",
+    "source_book": "Ramayana tradition",
+    "difficulty": "medium",
+    "duration": 35,
+    "audio": null
+  },
+  {
+    "id": "hanuman-chalisa-invocation",
+    "title": "Hanuman Chalisa — Opening Doha",
+    "deity": "Hanuman",
+    "category": "Protection",
+    "tags": [
+      "protection", "fear", "strength", "courage", "confidence", "devotion",
+      "travel", "evil", "negativity", "health", "wisdom", "tuesday"
+    ],
+    "original_language": "Awadhi Hindi",
+    "script": "Devanagari",
+    "original_text": "श्रीगुरु चरन सरोज रज निज मनु मुकुरु सुधारि ।\nबरनउँ रघुबर बिमल जसु जो दायकु फल चारि ॥\nबुद्धिहीन तनु जानिके सुमिरौं पवन-कुमार ।\nबल बुधि बिद्या देहु मोहिं हरहु कलेस बिकार ॥",
+    "transliteration": "Śrīguru charana saroja raja nija manu mukuru sudhāri,\nbaranaũ raghubara bimala jasu jo dāyaku phala chāri.\nBuddhihīna tanu jānike sumirauṃ pavana-kumāra,\nbala budhi bidyā dehu mohiṃ harahu kalesa bikāra.",
+    "english_translation": "Cleansing the mirror of my mind with the dust of my Guru's lotus feet, I sing the pure glory of Sri Rama, the best of the Raghus, who bestows the four fruits of life. Knowing myself to be without wit, I remember you, O son of the Wind. Grant me strength, intelligence and knowledge, and remove my afflictions and impurities.",
+    "meaning": "The opening couplets (dohas) of Tulsidas's Hanuman Chalisa, a forty-verse hymn of devotion. These lines set the prayer's intent: to ask Hanuman for strength, wisdom and relief from troubles.",
+    "when_to_recite": "As the opening of the full Hanuman Chalisa, or on its own on Tuesdays and Saturdays and in times of difficulty.",
+    "benefits": "Traditionally recited for protection, courage, and removal of troubles and negativity.",
+    "source": "Tulsidas",
+    "source_book": "Hanuman Chalisa",
+    "verse": "Opening dohas",
+    "difficulty": "medium",
+    "duration": 40,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/devi.json =====
+
+[
+  {
+    "id": "devi-ya-devi-shakti",
+    "title": "Ya Devi Sarvabhuteshu (Shakti Rupena)",
+    "deity": "Durga",
+    "category": "Protection",
+    "tags": [
+      "protection", "strength", "courage", "power", "fear", "confidence",
+      "energy", "obstacle", "evil", "negativity", "empowerment", "navratri"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता ।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥",
+    "transliteration": "Yā devī sarvabhūteṣu śaktirūpeṇa saṃsthitā,\nnamastasyai namastasyai namastasyai namo namaḥ.",
+    "english_translation": "To that Goddess who abides in all beings in the form of power (Shakti) — salutations to her, salutations to her, salutations again and again to her.",
+    "meaning": "From the Devi Mahatmya's celebrated litany, where the Goddess is saluted as she who dwells in all beings as power, courage, peace, mercy and more. This verse honours her as inner strength itself.",
+    "when_to_recite": "During Navratri, in moments needing courage, or daily to invoke inner strength.",
+    "benefits": "Awakens inner strength and courage, and invokes the protective power of the Divine Mother.",
+    "source": "Rishi Markandeya",
+    "source_book": "Devi Mahatmya (Durga Saptashati)",
+    "chapter": "Chapter 5",
+    "difficulty": "medium",
+    "duration": 30,
+    "audio": null
+  },
+  {
+    "id": "devi-sarva-mangala",
+    "title": "Sarva Mangala Mangalye",
+    "deity": "Durga",
+    "category": "Peace",
+    "tags": [
+      "peace", "wellbeing", "auspicious", "refuge", "protection", "blessing",
+      "wedding", "family", "prosperity", "surrender", "mother"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥",
+    "transliteration": "Sarvamaṅgala māṅgalye śive sarvārtha sādhike,\nśaraṇye tryambake gauri nārāyaṇi namo'stu te.",
+    "english_translation": "O auspiciousness of all that is auspicious, O consort of Shiva, fulfiller of every aim; O refuge, three-eyed and fair Gauri, O Narayani — salutations to you.",
+    "meaning": "A tender, all-encompassing salutation to the Divine Mother as the source of every blessing and the refuge of all. One of the most-loved verses of the Devi Mahatmya.",
+    "when_to_recite": "As a closing prayer, at weddings and family occasions, or daily for the wellbeing of loved ones.",
+    "benefits": "Invokes auspiciousness, protection and blessings for oneself and one's family.",
+    "source": "Rishi Markandeya",
+    "source_book": "Devi Mahatmya (Durga Saptashati)",
+    "chapter": "Chapter 11",
+    "difficulty": "short",
+    "duration": 25,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/krishna.json =====
+
+[
+  {
+    "id": "krishna-hare-krishna",
+    "title": "Hare Krishna Maha Mantra",
+    "deity": "Krishna",
+    "category": "Peace",
+    "tags": [
+      "peace", "joy", "devotion", "chant", "japa", "kirtan", "calm", "love",
+      "surrender", "meditation", "daily"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे ।\nहरे राम हरे राम राम राम हरे हरे ॥",
+    "transliteration": "Hare Kṛṣṇa Hare Kṛṣṇa, Kṛṣṇa Kṛṣṇa Hare Hare,\nHare Rāma Hare Rāma, Rāma Rāma Hare Hare.",
+    "english_translation": "O all-attractive Lord (Krishna), O reservoir of pleasure (Rama), O divine energy of the Lord (Hara) — please engage me in your loving service.",
+    "meaning": "The Maha Mantra ('great mantra'), a call to the divine names of Krishna and Rama. Sung in kirtan and repeated as japa, it is prized for its simplicity and joy.",
+    "when_to_recite": "As japa or group singing (kirtan) anytime; a gentle, uplifting daily practice.",
+    "benefits": "Lifts the heart, cultivates devotion and joy, and calms a restless mind.",
+    "source": "Vaishnava tradition",
+    "source_book": "Kali-Santarana Upanishad",
+    "difficulty": "short",
+    "duration": 12,
+    "audio": null
+  },
+  {
+    "id": "krishna-vasudeva-sutam",
+    "title": "Vasudeva Sutam Devam",
+    "deity": "Krishna",
+    "category": "Daily Life",
+    "tags": [
+      "devotion", "morning", "daily", "blessing", "protection", "guru", "peace",
+      "children", "birthday", "surrender"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥",
+    "transliteration": "Vasudevasutaṃ devaṃ kaṃsacāṇūramardanam,\ndevakīparamānandaṃ kṛṣṇaṃ vande jagadgurum.",
+    "english_translation": "I bow to Krishna, the divine son of Vasudeva, destroyer of Kamsa and Chanura, the supreme bliss of Devaki, the teacher of the whole world.",
+    "meaning": "A classic salutation to Krishna as the world-teacher (Jagadguru), recalling the joy of his birth. A favourite morning verse and a blessing for children.",
+    "when_to_recite": "In the morning, on Janmashtami, or as a blessing for a child or a birthday.",
+    "benefits": "Invokes Krishna's blessing and joy; a gentle, auspicious way to begin the day.",
+    "source": "Traditional Krishna Dhyana Shloka",
+    "source_book": "Srimad Bhagavatam tradition",
+    "difficulty": "short",
+    "duration": 22,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/rama.json =====
+
+[
+  {
+    "id": "rama-rama-rameti",
+    "title": "Sri Rama Rama Rameti",
+    "deity": "Rama",
+    "category": "Peace",
+    "tags": [
+      "peace", "chant", "japa", "devotion", "calm", "meditation", "name", "sahasranama",
+      "daily", "surrender"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "श्रीराम राम रामेति रमे रामे मनोरमे ।\nसहस्रनाम तत्तुल्यं रामनाम वरानने ॥",
+    "transliteration": "Śrīrāma rāma rāmeti rame rāme manorame,\nsahasranāma tattulyaṃ rāmanāma varānane.",
+    "english_translation": "Delighting in the charming name 'Rama, Rama, Rama', I revel in it. O fair-faced one (Parvati), the name of Rama is equal to the thousand names of Vishnu.",
+    "meaning": "Shiva's words to Parvati: that repeating the single name 'Rama' equals reciting the entire Vishnu Sahasranama. A verse celebrating the power of the divine name.",
+    "when_to_recite": "As japa of the name 'Rama', or as the closing verse of the Vishnu Sahasranama.",
+    "benefits": "Offers the merit of the thousand names through one simple name; deeply calming as repetition.",
+    "source": "Vishnu Sahasranama (Uttara Bhaga)",
+    "source_book": "Mahabharata (Anushasana Parva)",
+    "difficulty": "short",
+    "duration": 20,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/data/universal.json =====
+
+[
+  {
+    "id": "vedic-gayatri",
+    "title": "Gayatri Mantra",
+    "deity": "Savitr (Gayatri)",
+    "category": "Education",
+    "tags": [
+      "wisdom", "knowledge", "intelligence", "focus", "concentration", "students",
+      "student", "exam", "clarity", "light", "morning", "meditation", "success", "learning"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ भूर्भुवः स्वः ।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि ।\nधियो यो नः प्रचोदयात् ॥",
+    "transliteration": "Oṃ bhūr bhuvaḥ svaḥ,\ntat savitur vareṇyaṃ bhargo devasya dhīmahi,\ndhiyo yo naḥ pracodayāt.",
+    "english_translation": "Om. Earth, atmosphere, heavens. Let us meditate upon that most excellent radiance of the divine Sun (Savitr); may it illumine and inspire our understanding.",
+    "meaning": "The revered Gayatri, a prayer for the awakening and guidance of the intellect. Addressed to the light of the divine Sun, it asks that our thought be illumined.",
+    "when_to_recite": "At dawn and dusk (sandhya), before study, or as daily meditation.",
+    "benefits": "Traditionally invoked for clarity of mind, wisdom and inspired understanding.",
+    "source": "Rishi Vishvamitra (Vedic)",
+    "source_book": "Rig Veda",
+    "chapter": "Mandala 3",
+    "verse": "62.10",
+    "difficulty": "medium",
+    "duration": 30,
+    "audio": null
+  },
+  {
+    "id": "shanti-sarve-bhavantu",
+    "title": "Om Sarve Bhavantu Sukhinah",
+    "deity": "Universal",
+    "category": "Peace",
+    "tags": [
+      "peace", "wellbeing", "compassion", "goodwill", "world", "family", "blessing",
+      "harmony", "healing", "closing", "everyone", "shanti"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ।\nसर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ।\nॐ शान्तिः शान्तिः शान्तिः ॥",
+    "transliteration": "Oṃ sarve bhavantu sukhinaḥ sarve santu nirāmayāḥ,\nsarve bhadrāṇi paśyantu mā kaścid duḥkhabhāg bhavet,\nOṃ śāntiḥ śāntiḥ śāntiḥ.",
+    "english_translation": "Om. May all be happy, may all be free from illness. May all see what is auspicious, may no one suffer. Om, peace, peace, peace.",
+    "meaning": "A universal prayer of goodwill for the happiness and health of all beings, without exception. Commonly recited to close prayers and gatherings.",
+    "when_to_recite": "To close a prayer or meditation, for the wellbeing of others, or for world peace.",
+    "benefits": "Cultivates compassion and goodwill; a gentle blessing for all beings and a peaceful close to practice.",
+    "source": "Vedic peace invocation (Shanti Mantra)",
+    "source_book": "Vedic tradition",
+    "difficulty": "medium",
+    "duration": 30,
+    "audio": null
+  },
+  {
+    "id": "upanishad-asato-ma",
+    "title": "Asato Ma Sad Gamaya",
+    "deity": "Universal",
+    "category": "Peace",
+    "tags": [
+      "peace", "truth", "light", "fear", "death", "clarity", "guidance", "hope",
+      "mourning", "grief", "immortality", "shanti"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ असतो मा सद्गमय ।\nतमसो मा ज्योतिर्गमय ।\nमृत्योर्मा अमृतं गमय ।\nॐ शान्तिः शान्तिः शान्तिः ॥",
+    "transliteration": "Oṃ asato mā sad gamaya,\ntamaso mā jyotir gamaya,\nmṛtyor mā amṛtaṃ gamaya,\nOṃ śāntiḥ śāntiḥ śāntiḥ.",
+    "english_translation": "Om. Lead me from the unreal to the real; from darkness to light; from death to immortality. Om, peace, peace, peace.",
+    "meaning": "One of the best-loved Upanishadic prayers — a longing to move from illusion to truth, from ignorance to light, from mortality to the deathless. A comfort in grief and uncertainty.",
+    "when_to_recite": "In times of grief, fear or uncertainty; as a meditation on truth; to close prayers.",
+    "benefits": "Brings solace and hope, steadies the mind in loss, and turns it toward light and truth.",
+    "source": "Vedic (Pavamana Mantra)",
+    "source_book": "Brihadaranyaka Upanishad",
+    "chapter": "1",
+    "verse": "3.28",
+    "difficulty": "medium",
+    "duration": 28,
+    "audio": null
+  },
+  {
+    "id": "daily-karagre-vasate",
+    "title": "Karagre Vasate Lakshmi",
+    "deity": "Universal",
+    "category": "Daily Life",
+    "tags": [
+      "morning", "wake", "waking", "daily", "gratitude", "start", "auspicious",
+      "prosperity", "blessing", "routine"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "कराग्रे वसते लक्ष्मीः करमध्ये सरस्वती ।\nकरमूले तु गोविन्दः प्रभाते करदर्शनम् ॥",
+    "transliteration": "Karāgre vasate lakṣmīḥ karamadhye sarasvatī,\nkaramūle tu govindaḥ prabhāte karadarśanam.",
+    "english_translation": "At the tip of the hands dwells Lakshmi; in the middle, Saraswati; at the base, Govinda (Vishnu). Thus in the morning one should look upon one's hands.",
+    "meaning": "A gentle verse recited on first waking, while gazing at one's own palms — a reminder that the means to prosperity (Lakshmi), knowledge (Saraswati) and grace (Govinda) lie in one's own hands and effort.",
+    "when_to_recite": "On first waking, before rising from bed, gazing at the palms of the hands.",
+    "benefits": "Sets a grateful, auspicious tone for the day and a mindful start to the morning.",
+    "source": "Traditional morning prayer (Pratah Smarana)",
+    "source_book": "Traditional Nitya Prayer",
+    "difficulty": "short",
+    "duration": 18,
+    "audio": null
+  },
+  {
+    "id": "refuge-twameva-mata",
+    "title": "Twameva Mata Cha Pita Twameva",
+    "deity": "Universal",
+    "category": "Protection",
+    "tags": [
+      "protection", "refuge", "surrender", "comfort", "family", "fear", "anxiety",
+      "support", "trust", "everything", "closing"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "त्वमेव माता च पिता त्वमेव\nत्वमेव बन्धुश्च सखा त्वमेव ।\nत्वमेव विद्या द्रविणं त्वमेव\nत्वमेव सर्वं मम देवदेव ॥",
+    "transliteration": "Tvameva mātā ca pitā tvameva,\ntvameva bandhuśca sakhā tvameva,\ntvameva vidyā draviṇaṃ tvameva,\ntvameva sarvaṃ mama devadeva.",
+    "english_translation": "You alone are my mother and my father; you alone are my kinsman and my friend; you alone are my knowledge and my wealth; you are my everything, O God of gods.",
+    "meaning": "A verse of complete trust and surrender, offering the whole of one's life and relationships to the Divine. A source of comfort in loneliness or fear.",
+    "when_to_recite": "In times of fear, loneliness or difficulty; as a closing prayer of surrender.",
+    "benefits": "Brings comfort and a sense of refuge; steadies the heart by placing trust in the Divine.",
+    "source": "Pandava Gita tradition",
+    "source_book": "Pandava Gita",
+    "difficulty": "short",
+    "duration": 24,
+    "audio": null
+  }
+]
+
+
+===== FILE: src/search/synonyms.ts =====
+
+/**
+ * Synonym / concept map for query expansion.
+ *
+ * Keys and values are lowercase. When a user's query contains a key (or any of
+ * its values), the engine also searches for the whole related group. This is
+ * what lets "exam" find prayers tagged only with "study" or "knowledge", and
+ * "scared" find those tagged "fear".
+ *
+ * Groups are bidirectional: every word in a group expands to the others.
+ * Add freely — this is pure data and needs no code changes.
+ */
+const GROUPS: string[][] = [
+  ['exam', 'exams', 'test', 'study', 'studies', 'studying', 'education', 'learning', 'student', 'students', 'school', 'college', 'knowledge', 'memory', 'concentration', 'focus', 'intelligence', 'wisdom'],
+  ['fear', 'scared', 'afraid', 'anxiety', 'anxious', 'worry', 'worried', 'stress', 'panic', 'nervous', 'courage', 'confidence', 'brave', 'fearless'],
+  ['health', 'healing', 'heal', 'sick', 'sickness', 'illness', 'ill', 'disease', 'recovery', 'recover', 'surgery', 'hospital', 'wellbeing', 'wellness', 'cure'],
+  ['money', 'wealth', 'rich', 'prosperity', 'prosperous', 'abundance', 'fortune', 'finance', 'financial', 'income', 'success', 'business'],
+  ['job', 'career', 'work', 'business', 'success', 'promotion', 'interview', 'startup', 'new business'],
+  ['protection', 'protect', 'safety', 'safe', 'guard', 'shield', 'evil', 'negativity', 'negative', 'danger'],
+  ['travel', 'journey', 'trip', 'flight', 'travelling', 'traveling', 'safety'],
+  ['peace', 'calm', 'calmness', 'tranquility', 'serenity', 'relax', 'relaxation', 'quiet', 'stillness'],
+  ['sleep', 'sleeping', 'bed', 'bedtime', 'night', 'rest', 'insomnia'],
+  ['morning', 'wake', 'waking', 'dawn', 'sunrise', 'daybreak'],
+  ['evening', 'dusk', 'sunset', 'night'],
+  ['death', 'dying', 'mourning', 'grief', 'grieving', 'loss', 'bereavement', 'funeral', 'passing'],
+  ['wedding', 'marriage', 'married', 'bride', 'groom'],
+  ['home', 'house', 'new house', 'housewarming', 'griha pravesh'],
+  ['children', 'child', 'kids', 'baby', 'son', 'daughter'],
+  ['pregnancy', 'pregnant', 'expecting', 'childbirth', 'birth'],
+  ['birthday', 'anniversary', 'celebration'],
+  ['start', 'beginning', 'begin', 'new', 'auspicious', 'obstacle', 'obstacles'],
+  ['strength', 'power', 'energy', 'might', 'empowerment', 'confidence'],
+  ['devotion', 'bhakti', 'love', 'surrender', 'faith'],
+  ['meditation', 'meditate', 'mindfulness', 'japa', 'chant', 'chanting', 'mantra'],
+];
+
+// Build a fast lookup: word -> set of all related words (including itself).
+const EXPANSION = new Map<string, Set<string>>();
+for (const group of GROUPS) {
+  for (const word of group) {
+    const set = EXPANSION.get(word) ?? new Set<string>();
+    for (const other of group) set.add(other);
+    EXPANSION.set(word, set);
+  }
+}
+
+/** Expand a single lowercased token to its synonym set (always includes itself). */
+export function expandToken(token: string): string[] {
+  const set = EXPANSION.get(token);
+  return set ? Array.from(set) : [token];
+}
+
+/**
+ * Expand a full query into a de-duplicated list of search terms.
+ * Multi-word phrases in GROUPS (e.g. "new house") are matched too.
+ */
+export function expandQuery(query: string): string[] {
+  const normalized = query.toLowerCase().trim();
+  if (!normalized) return [];
+
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  const out = new Set<string>();
+
+  // Whole-phrase expansion (e.g. "new house", "new business").
+  if (EXPANSION.has(normalized)) {
+    for (const w of EXPANSION.get(normalized)!) out.add(w);
+  }
+
+  for (const t of tokens) {
+    for (const w of expandToken(t)) out.add(w);
+  }
+  return Array.from(out);
+}
+
+
+===== FILE: src/search/searchEngine.ts =====
+
+import MiniSearch from 'minisearch';
+import type { Prayer, SearchHit } from '@/types/prayer';
+import { PRAYERS, getPrayerById } from '@/data';
+import { expandQuery } from './synonyms';
+
+/**
+ * Offline search engine.
+ *
+ * MiniSearch builds an in-memory inverted index over the bundled prayers. On
+ * top of it we add a synonym-expansion layer (see synonyms.ts) so conceptual
+ * queries ("exam", "fear") resolve to prayers tagged with related words.
+ *
+ * No network, no AI, no per-query cost. Scales comfortably to tens of
+ * thousands of documents — index build is a one-time cost at startup.
+ */
+
+// Fields are boosted by how strongly a match there signals relevance.
+const FIELD_BOOST = {
+  title: 6,
+  tags: 5,
+  deity: 4,
+  category: 4,
+  when_to_recite: 2,
+  benefits: 2,
+  meaning: 1,
+} as const;
+
+type IndexedPrayer = {
+  id: string;
+  title: string;
+  deity: string;
+  category: string;
+  tags: string; // space-joined for indexing
+  when_to_recite: string;
+  benefits: string;
+  meaning: string;
+};
+
+function toIndexed(p: Prayer): IndexedPrayer {
+  return {
+    id: p.id,
+    title: p.title,
+    deity: p.deity,
+    category: p.category,
+    tags: p.tags.join(' '),
+    when_to_recite: p.when_to_recite,
+    benefits: p.benefits,
+    meaning: p.meaning,
+  };
+}
+
+const mini = new MiniSearch<IndexedPrayer>({
+  idField: 'id',
+  fields: ['title', 'deity', 'category', 'tags', 'when_to_recite', 'benefits', 'meaning'],
+  storeFields: ['id'],
+  searchOptions: {
+    boost: FIELD_BOOST,
+    fuzzy: 0.2, // tolerate typos (~1 edit per 5 chars)
+    prefix: true, // match partial words as they're typed
+    combineWith: 'OR',
+  },
+});
+
+mini.addAll(PRAYERS.map(toIndexed));
+
+export interface SearchOptions {
+  deity?: string;
+  category?: string;
+  difficulty?: Prayer['difficulty'];
+  language?: string;
+  limit?: number;
+}
+
+/**
+ * Run a search. Empty/whitespace queries return an empty list (callers should
+ * show browse/quick-chips instead). Filters are applied after ranking.
+ */
+export function searchPrayers(query: string, opts: SearchOptions = {}): SearchHit[] {
+  const terms = expandQuery(query);
+  if (terms.length === 0) return [];
+
+  // Original tokens rank higher than synonym-expanded ones: run the raw query
+  // first, then merge in expanded results without overriding better scores.
+  const raw = mini.search(query);
+  const expanded = mini.search(terms.join(' '));
+
+  const bestScore = new Map<string, { score: number; terms: Set<string> }>();
+  const absorb = (results: typeof raw, weight: number) => {
+    for (const r of results) {
+      const prev = bestScore.get(r.id);
+      const score = r.score * weight;
+      if (!prev || score > prev.score) {
+        bestScore.set(r.id, {
+          score,
+          terms: new Set([...(prev?.terms ?? []), ...r.terms]),
+        });
+      } else {
+        for (const t of r.terms) prev.terms.add(t);
+      }
+    }
+  };
+  absorb(raw, 1.0);
+  absorb(expanded, 0.6);
+
+  let hits: SearchHit[] = [];
+  for (const [id, { score, terms: matched }] of bestScore) {
+    const prayer = getPrayerById(id);
+    if (!prayer) continue;
+    if (!passesFilters(prayer, opts)) continue;
+    hits.push({ prayer, score, terms: Array.from(matched) });
+  }
+
+  hits.sort((a, b) => b.score - a.score);
+  if (opts.limit) hits = hits.slice(0, opts.limit);
+  return hits;
+}
+
+/** Browse without a text query — used by category/deity filter screens. */
+export function filterPrayers(opts: SearchOptions = {}): Prayer[] {
+  return PRAYERS.filter((p) => passesFilters(p, opts));
+}
+
+/** Prayers sharing the most tags with the given one (for "Related prayers"). */
+export function relatedPrayers(prayer: Prayer, limit = 5): Prayer[] {
+  const tagSet = new Set(prayer.tags);
+  return PRAYERS.filter((p) => p.id !== prayer.id)
+    .map((p) => ({
+      p,
+      shared: p.tags.reduce((n, t) => n + (tagSet.has(t) ? 1 : 0), 0),
+    }))
+    .filter((x) => x.shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, limit)
+    .map((x) => x.p);
+}
+
+function passesFilters(p: Prayer, opts: SearchOptions): boolean {
+  if (opts.deity && p.deity !== opts.deity) return false;
+  if (opts.category && p.category !== opts.category) return false;
+  if (opts.difficulty && p.difficulty !== opts.difficulty) return false;
+  if (opts.language && p.original_language !== opts.language) return false;
+  return true;
+}
+
+
+===== FILE: src/store/storage.ts =====
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+/** Namespaced keys for everything we persist locally. */
+export const KEYS = {
+  favorites: 'shruti:favorites:v1',
+  recentSearches: 'shruti:recentSearches:v1',
+  recentlyViewed: 'shruti:recentlyViewed:v1',
+  settings: 'shruti:settings:v1',
+} as const;
+
+export async function loadJSON<T>(key: string, fallback: T): Promise<T> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    if (raw == null) return fallback;
+    return JSON.parse(raw) as T;
+  } catch (e) {
+    if (__DEV__) console.warn(`[storage] load failed for ${key}`, e);
+    return fallback;
+  }
+}
+
+export async function saveJSON<T>(key: string, value: T): Promise<void> {
+  try {
+    await AsyncStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    if (__DEV__) console.warn(`[storage] save failed for ${key}`, e);
+  }
+}
+
+
+===== FILE: src/store/AppContext.tsx =====
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { useColorScheme } from 'react-native';
+import { KEYS, loadJSON, saveJSON } from './storage';
+import { darkPalette, lightPalette, Palette } from '@/theme/colors';
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  themeMode: ThemeMode;
+  /** Multiplier applied to base font sizes (accessibility). */
+  fontScale: number;
+}
+
+const DEFAULT_SETTINGS: Settings = { themeMode: 'system', fontScale: 1 };
+const MAX_RECENT_SEARCHES = 12;
+const MAX_RECENTLY_VIEWED = 20;
+
+interface AppState {
+  ready: boolean;
+
+  favorites: string[];
+  isFavorite: (id: string) => boolean;
+  toggleFavorite: (id: string) => void;
+
+  recentSearches: string[];
+  addRecentSearch: (q: string) => void;
+  clearRecentSearches: () => void;
+
+  recentlyViewed: string[];
+  addRecentlyViewed: (id: string) => void;
+
+  settings: Settings;
+  setThemeMode: (mode: ThemeMode) => void;
+  setFontScale: (scale: number) => void;
+
+  isDark: boolean;
+  colors: Palette;
+}
+
+const AppContext = createContext<AppState | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const systemScheme = useColorScheme();
+
+  const [ready, setReady] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+
+  // Hydrate from disk once on mount.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [f, rs, rv, s] = await Promise.all([
+        loadJSON<string[]>(KEYS.favorites, []),
+        loadJSON<string[]>(KEYS.recentSearches, []),
+        loadJSON<string[]>(KEYS.recentlyViewed, []),
+        loadJSON<Settings>(KEYS.settings, DEFAULT_SETTINGS),
+      ]);
+      if (!alive) return;
+      setFavorites(f);
+      setRecentSearches(rs);
+      setRecentlyViewed(rv);
+      setSettings({ ...DEFAULT_SETTINGS, ...s });
+      setReady(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleFavorite = useCallback((id: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [id, ...prev];
+      saveJSON(KEYS.favorites, next);
+      return next;
+    });
+  }, []);
+
+  const addRecentSearch = useCallback((q: string) => {
+    const query = q.trim();
+    if (!query) return;
+    setRecentSearches((prev) => {
+      const next = [query, ...prev.filter((x) => x.toLowerCase() !== query.toLowerCase())].slice(
+        0,
+        MAX_RECENT_SEARCHES
+      );
+      saveJSON(KEYS.recentSearches, next);
+      return next;
+    });
+  }, []);
+
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    saveJSON(KEYS.recentSearches, []);
+  }, []);
+
+  const addRecentlyViewed = useCallback((id: string) => {
+    setRecentlyViewed((prev) => {
+      const next = [id, ...prev.filter((x) => x !== id)].slice(0, MAX_RECENTLY_VIEWED);
+      saveJSON(KEYS.recentlyViewed, next);
+      return next;
+    });
+  }, []);
+
+  const persistSettings = useCallback((next: Settings) => {
+    setSettings(next);
+    saveJSON(KEYS.settings, next);
+  }, []);
+
+  const setThemeMode = useCallback(
+    (themeMode: ThemeMode) => persistSettings({ ...settings, themeMode }),
+    [persistSettings, settings]
+  );
+  const setFontScale = useCallback(
+    (fontScale: number) => persistSettings({ ...settings, fontScale }),
+    [persistSettings, settings]
+  );
+
+  const isDark =
+    settings.themeMode === 'system'
+      ? systemScheme === 'dark'
+      : settings.themeMode === 'dark';
+  const colors = isDark ? darkPalette : lightPalette;
+
+  const value = useMemo<AppState>(
+    () => ({
+      ready,
+      favorites,
+      isFavorite: (id) => favorites.includes(id),
+      toggleFavorite,
+      recentSearches,
+      addRecentSearch,
+      clearRecentSearches,
+      recentlyViewed,
+      addRecentlyViewed,
+      settings,
+      setThemeMode,
+      setFontScale,
+      isDark,
+      colors,
+    }),
+    [
+      ready,
+      favorites,
+      toggleFavorite,
+      recentSearches,
+      addRecentSearch,
+      clearRecentSearches,
+      recentlyViewed,
+      addRecentlyViewed,
+      settings,
+      setThemeMode,
+      setFontScale,
+      isDark,
+      colors,
+    ]
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppState {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used within an AppProvider');
+  return ctx;
+}
+
+
+===== FILE: src/theme/colors.ts =====
+
+export interface Palette {
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  border: string;
+  text: string;
+  textMuted: string;
+  primary: string;
+  primarySoft: string;
+  onPrimary: string;
+  accent: string;
+  danger: string;
+  shadow: string;
+}
+
+// Warm saffron/indigo palette — devotional but calm, tuned for long reading.
+export const lightPalette: Palette = {
+  bg: '#FBF7F0',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F3ECE0',
+  border: '#E7DFD2',
+  text: '#1F1A14',
+  textMuted: '#6F6656',
+  primary: '#C1440E',
+  primarySoft: '#F6E4D6',
+  onPrimary: '#FFFFFF',
+  accent: '#B8860B',
+  danger: '#B00020',
+  shadow: 'rgba(31,26,20,0.12)',
+};
+
+export const darkPalette: Palette = {
+  bg: '#141210',
+  surface: '#1E1B18',
+  surfaceAlt: '#26221E',
+  border: '#332E28',
+  text: '#F3ECE0',
+  textMuted: '#A79C8B',
+  primary: '#E8703A',
+  primarySoft: '#33241C',
+  onPrimary: '#1A140F',
+  accent: '#E0B84C',
+  danger: '#F2657A',
+  shadow: 'rgba(0,0,0,0.5)',
+};
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+} as const;
+
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 18,
+  pill: 999,
+} as const;
+
+
+===== FILE: src/theme/useTheme.ts =====
+
+import { useApp } from '@/store/AppContext';
+import { Palette } from './colors';
+
+/**
+ * Convenience hook for screens/components: current palette, dark flag, and a
+ * font-scaling function `fs()` that respects the user's accessibility setting.
+ */
+export function useTheme(): {
+  colors: Palette;
+  isDark: boolean;
+  fs: (size: number) => number;
+} {
+  const { colors, isDark, settings } = useApp();
+  const fs = (size: number) => Math.round(size * settings.fontScale);
+  return { colors, isDark, fs };
+}
+
+
+===== FILE: src/navigation/types.ts =====
+
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+export type FilterType = 'category' | 'deity' | 'language' | 'difficulty';
+
+export type RootStackParamList = {
+  Tabs: undefined;
+  Search: { initialQuery?: string } | undefined;
+  Prayer: { id: string };
+  Browse: { type: FilterType; value: string };
+};
+
+export type StackProps<T extends keyof RootStackParamList> = NativeStackScreenProps<
+  RootStackParamList,
+  T
+>;
+
+
+===== FILE: src/navigation/useNav.ts =====
+
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from './types';
+
+/** Typed navigation for any screen (including those nested inside the tabs). */
+export function useNav() {
+  return useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+}
+
+
+===== FILE: src/navigation/RootNavigator.tsx =====
+
+import React from 'react';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+  Theme,
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Home, Compass, Heart, Settings } from 'lucide-react-native';
+import { HomeScreen } from '@/screens/HomeScreen';
+import { SearchScreen } from '@/screens/SearchScreen';
+import { PrayerScreen } from '@/screens/PrayerScreen';
+import { FavoritesScreen } from '@/screens/FavoritesScreen';
+import { BrowseScreen } from '@/screens/BrowseScreen';
+import { BrowseListScreen } from '@/screens/BrowseListScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
+import { useApp } from '@/store/AppContext';
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator();
+
+function Tabs() {
+  const { colors } = useApp();
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="HomeTab"
+        component={HomeScreen}
+        options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Home color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="BrowseTab"
+        component={BrowseScreen}
+        options={{ title: 'Browse', tabBarIcon: ({ color, size }) => <Compass color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="FavoritesTab"
+        component={FavoritesScreen}
+        options={{ title: 'Favorites', tabBarIcon: ({ color, size }) => <Heart color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="SettingsTab"
+        component={SettingsScreen}
+        options={{ title: 'Settings', tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+export function RootNavigator() {
+  const { colors, isDark } = useApp();
+
+  const navTheme: Theme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme : DefaultTheme).colors,
+      background: colors.bg,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      primary: colors.primary,
+    },
+  };
+
+  return (
+    <NavigationContainer theme={navTheme}>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          headerTitleStyle: { color: colors.text },
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+        <Stack.Screen
+          name="Search"
+          component={SearchScreen}
+          options={{ headerShown: false, animation: 'fade' }}
+        />
+        <Stack.Screen name="Prayer" component={PrayerScreen} options={{ title: '' }} />
+        <Stack.Screen
+          name="Browse"
+          component={BrowseListScreen}
+          options={({ route }) => ({ title: capitalize(route.params.value) })}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+
+===== FILE: src/components/Chip.tsx =====
+
+import React from 'react';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { useTheme } from '@/theme/useTheme';
+import { radius, spacing } from '@/theme/colors';
+
+interface ChipProps {
+  label: string;
+  onPress: () => void;
+  selected?: boolean;
+}
+
+export function Chip({ label, onPress, selected = false }: ChipProps) {
+  const { colors, fs } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          backgroundColor: selected ? colors.primary : colors.surface,
+          borderColor: selected ? colors.primary : colors.border,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+    >
+      <Text
+        style={{
+          color: selected ? colors.onPrimary : colors.text,
+          fontSize: fs(14),
+          fontWeight: '600',
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    marginRight: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+});
+
+
+===== FILE: src/components/SearchBar.tsx =====
+
+import React from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Search, X } from 'lucide-react-native';
+import { useTheme } from '@/theme/useTheme';
+import { radius, spacing } from '@/theme/colors';
+
+interface SearchBarProps {
+  value: string;
+  onChangeText: (t: string) => void;
+  onSubmit?: () => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+}
+
+export function SearchBar({
+  value,
+  onChangeText,
+  onSubmit,
+  placeholder = 'What would you like help with?',
+  autoFocus = false,
+}: SearchBarProps) {
+  const { colors, fs } = useTheme();
+  return (
+    <View
+      style={[
+        styles.wrap,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
+      <Search size={fs(20)} color={colors.textMuted} />
+      <TextInput
+        style={[styles.input, { color: colors.text, fontSize: fs(16) }]}
+        value={value}
+        onChangeText={onChangeText}
+        onSubmitEditing={onSubmit}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        autoFocus={autoFocus}
+        returnKeyType="search"
+        autoCorrect={false}
+        accessibilityLabel="Search prayers"
+      />
+      {value.length > 0 && (
+        <Pressable
+          onPress={() => onChangeText('')}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
+          <X size={fs(18)} color={colors.textMuted} />
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.lg,
+    height: 52,
+    gap: spacing.md,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 0,
+  },
+});
+
+
+===== FILE: src/components/PrayerCard.tsx =====
+
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Heart, Clock } from 'lucide-react-native';
+import type { Prayer } from '@/types/prayer';
+import { useApp } from '@/store/AppContext';
+import { useTheme } from '@/theme/useTheme';
+import { radius, spacing } from '@/theme/colors';
+import { formatDuration } from '@/utils/dailyPrayer';
+
+interface PrayerCardProps {
+  prayer: Prayer;
+  onPress: () => void;
+  compact?: boolean;
+}
+
+export function PrayerCard({ prayer, onPress, compact = false }: PrayerCardProps) {
+  const { colors, fs } = useTheme();
+  const { isFavorite, toggleFavorite } = useApp();
+  const fav = isFavorite(prayer.id);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${prayer.title}, ${prayer.deity}`}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          shadowColor: colors.shadow,
+          opacity: pressed ? 0.85 : 1,
+        },
+      ]}
+    >
+      <View style={styles.headerRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.primary, fontSize: fs(12), fontWeight: '700' }}>
+            {prayer.deity.toUpperCase()}
+          </Text>
+          <Text
+            style={{ color: colors.text, fontSize: fs(17), fontWeight: '700', marginTop: 2 }}
+            numberOfLines={2}
+          >
+            {prayer.title}
+          </Text>
+        </View>
+        <Pressable
+          onPress={() => toggleFavorite(prayer.id)}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={fav ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          <Heart
+            size={fs(22)}
+            color={fav ? colors.primary : colors.textMuted}
+            fill={fav ? colors.primary : 'transparent'}
+          />
+        </Pressable>
+      </View>
+
+      {!compact && (
+        <Text
+          style={{ color: colors.textMuted, fontSize: fs(14), marginTop: spacing.sm }}
+          numberOfLines={2}
+        >
+          {prayer.benefits}
+        </Text>
+      )}
+
+      <View style={styles.metaRow}>
+        <View style={[styles.pill, { backgroundColor: colors.surfaceAlt }]}>
+          <Text style={{ color: colors.textMuted, fontSize: fs(12), fontWeight: '600' }}>
+            {prayer.category}
+          </Text>
+        </View>
+        <View style={styles.time}>
+          <Clock size={fs(13)} color={colors.textMuted} />
+          <Text style={{ color: colors.textMuted, fontSize: fs(12) }}>
+            {formatDuration(prayer.duration)}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 1,
+  },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+  },
+  pill: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+  },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+});
+
+
+===== FILE: src/screens/HomeScreen.tsx =====
+
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sparkles } from 'lucide-react-native';
+import { SearchBar } from '@/components/SearchBar';
+import { Chip } from '@/components/Chip';
+import { PrayerCard } from '@/components/PrayerCard';
+import { useTheme } from '@/theme/useTheme';
+import { useApp } from '@/store/AppContext';
+import { useNav } from '@/navigation/useNav';
+import { spacing, radius } from '@/theme/colors';
+import { QUICK_CHIPS } from '@/data/taxonomy';
+import { prayerOfTheDay } from '@/utils/dailyPrayer';
+import { getPrayerById } from '@/data';
+
+export function HomeScreen() {
+  const { colors, fs } = useTheme();
+  const { recentlyViewed } = useApp();
+  const nav = useNav();
+  const insets = useSafeAreaInsets();
+  const daily = prayerOfTheDay();
+  const [query, setQuery] = React.useState('');
+
+  const goSearch = (initialQuery?: string) =>
+    nav.navigate('Search', initialQuery ? { initialQuery } : undefined);
+  const openPrayer = (id: string) => nav.navigate('Prayer', { id });
+
+  const recentPrayers = recentlyViewed
+    .map(getPrayerById)
+    .filter((p): p is NonNullable<typeof p> => !!p)
+    .slice(0, 5);
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{
+        padding: spacing.lg,
+        paddingTop: insets.top + spacing.md,
+        paddingBottom: spacing.xxl,
+      }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={{ color: colors.textMuted, fontSize: fs(15) }}>Namaste 🙏</Text>
+      <Text style={{ color: colors.text, fontSize: fs(28), fontWeight: '800', marginBottom: spacing.lg }}>
+        Shruti
+      </Text>
+
+      <Pressable onPress={() => goSearch()}>
+        <View pointerEvents="none">
+          <SearchBar value={query} onChangeText={setQuery} />
+        </View>
+      </Pressable>
+
+      <View style={styles.chipsWrap}>
+        {QUICK_CHIPS.map((c) => (
+          <Chip key={c.query} label={c.label} onPress={() => goSearch(c.query)} />
+        ))}
+      </View>
+
+      {daily && (
+        <>
+          <SectionTitle title="Prayer of the Day" />
+          <Pressable
+            onPress={() => openPrayer(daily.id)}
+            style={[styles.daily, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}
+          >
+            <View style={styles.dailyHead}>
+              <Sparkles size={fs(18)} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontSize: fs(12), fontWeight: '700' }}>
+                {daily.deity.toUpperCase()}
+              </Text>
+            </View>
+            <Text style={{ color: colors.text, fontSize: fs(20), fontWeight: '800', marginTop: spacing.xs }}>
+              {daily.title}
+            </Text>
+            <Text style={{ color: colors.textMuted, fontSize: fs(14), marginTop: spacing.xs }} numberOfLines={2}>
+              {daily.benefits}
+            </Text>
+          </Pressable>
+        </>
+      )}
+
+      {recentPrayers.length > 0 && (
+        <>
+          <SectionTitle title="Recently Viewed" />
+          {recentPrayers.map((p) => (
+            <PrayerCard key={p.id} prayer={p} compact onPress={() => openPrayer(p.id)} />
+          ))}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function SectionTitle({ title }: { title: string }) {
+  const { colors, fs } = useTheme();
+  return (
+    <Text
+      style={{
+        color: colors.text,
+        fontSize: fs(18),
+        fontWeight: '800',
+        marginTop: spacing.xl,
+        marginBottom: spacing.md,
+      }}
+    >
+      {title}
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.lg },
+  daily: {
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    padding: spacing.lg,
+  },
+  dailyHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+});
+
+
+===== FILE: src/screens/SearchScreen.tsx =====
+
+import React from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Clock, X } from 'lucide-react-native';
+import { SearchBar } from '@/components/SearchBar';
+import { PrayerCard } from '@/components/PrayerCard';
+import { useTheme } from '@/theme/useTheme';
+import { useApp } from '@/store/AppContext';
+import { useNav } from '@/navigation/useNav';
+import { spacing } from '@/theme/colors';
+import { searchPrayers } from '@/search/searchEngine';
+import type { StackProps } from '@/navigation/types';
+
+export function SearchScreen({ route }: StackProps<'Search'>) {
+  const { colors, fs } = useTheme();
+  const { recentSearches, addRecentSearch, clearRecentSearches } = useApp();
+  const nav = useNav();
+  const insets = useSafeAreaInsets();
+
+  const [query, setQuery] = React.useState(route.params?.initialQuery ?? '');
+
+  const results = React.useMemo(
+    () => (query.trim() ? searchPrayers(query, { limit: 50 }) : []),
+    [query]
+  );
+
+  const openPrayer = (id: string) => {
+    if (query.trim()) addRecentSearch(query);
+    nav.navigate('Prayer', { id });
+  };
+
+  const runRecent = (q: string) => {
+    setQuery(q);
+    Keyboard.dismiss();
+  };
+
+  const showEmptyState = query.trim().length > 0 && results.length === 0;
+  const showRecents = query.trim().length === 0;
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: insets.top + spacing.sm }]}>
+      <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
+        <SearchBar value={query} onChangeText={setQuery} autoFocus onSubmit={() => addRecentSearch(query)} />
+      </View>
+
+      {showRecents && (
+        <View style={{ paddingHorizontal: spacing.lg }}>
+          {recentSearches.length > 0 ? (
+            <>
+              <View style={styles.recentHead}>
+                <Text style={{ color: colors.textMuted, fontSize: fs(13), fontWeight: '700' }}>
+                  RECENT SEARCHES
+                </Text>
+                <Pressable onPress={clearRecentSearches} hitSlop={8}>
+                  <Text style={{ color: colors.primary, fontSize: fs(13), fontWeight: '600' }}>Clear</Text>
+                </Pressable>
+              </View>
+              {recentSearches.map((q) => (
+                <Pressable key={q} onPress={() => runRecent(q)} style={styles.recentRow}>
+                  <Clock size={fs(16)} color={colors.textMuted} />
+                  <Text style={{ color: colors.text, fontSize: fs(15), flex: 1 }}>{q}</Text>
+                  <X size={fs(15)} color={colors.textMuted} />
+                </Pressable>
+              ))}
+            </>
+          ) : (
+            <Text style={{ color: colors.textMuted, fontSize: fs(15), marginTop: spacing.lg }}>
+              Try “exam”, “fear”, “new house”, “peace”, or a deity like “Hanuman”.
+            </Text>
+          )}
+        </View>
+      )}
+
+      {showEmptyState && (
+        <View style={styles.empty}>
+          <Text style={{ color: colors.text, fontSize: fs(17), fontWeight: '700' }}>No matches</Text>
+          <Text style={{ color: colors.textMuted, fontSize: fs(14), marginTop: spacing.xs, textAlign: 'center' }}>
+            Try a simpler word — the search understands synonyms like “scared” → “fear”.
+          </Text>
+        </View>
+      )}
+
+      {!showRecents && !showEmptyState && (
+        <FlashList
+          data={results}
+          keyExtractor={(h) => h.prayer.id}
+          estimatedItemSize={140}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl }}
+          renderItem={({ item }) => (
+            <PrayerCard prayer={item.prayer} onPress={() => openPrayer(item.prayer.id)} />
+          )}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  recentHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  recentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: 4 },
+});
+
+
+===== FILE: src/screens/PrayerScreen.tsx =====
+
+import React from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Heart, Share2, Copy, Check, Type, Moon, Sun } from 'lucide-react-native';
+import { PrayerCard } from '@/components/PrayerCard';
+import { useTheme } from '@/theme/useTheme';
+import { useApp } from '@/store/AppContext';
+import { useNav } from '@/navigation/useNav';
+import { spacing, radius } from '@/theme/colors';
+import { getPrayerById } from '@/data';
+import { relatedPrayers } from '@/search/searchEngine';
+import { formatDuration } from '@/utils/dailyPrayer';
+import type { Prayer } from '@/types/prayer';
+import type { StackProps } from '@/navigation/types';
+
+export function PrayerScreen({ route }: StackProps<'Prayer'>) {
+  const { colors, fs } = useTheme();
+  const { isFavorite, toggleFavorite, addRecentlyViewed, settings, setFontScale, isDark, setThemeMode } =
+    useApp();
+  const nav = useNav();
+  const [copied, setCopied] = React.useState(false);
+
+  const prayer = getPrayerById(route.params.id);
+
+  React.useEffect(() => {
+    if (prayer) addRecentlyViewed(prayer.id);
+  }, [prayer, addRecentlyViewed]);
+
+  if (!prayer) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.bg }]}>
+        <Text style={{ color: colors.text, fontSize: fs(16) }}>Prayer not found.</Text>
+      </View>
+    );
+  }
+
+  const fav = isFavorite(prayer.id);
+  const related = relatedPrayers(prayer);
+
+  const shareText = buildShareText(prayer);
+
+  const onShare = () => Share.share({ message: shareText });
+  const onCopy = async () => {
+    await Clipboard.setStringAsync(shareText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const bumpFont = () => {
+    const scales = [0.9, 1, 1.15, 1.3];
+    const idx = scales.findIndex((s) => Math.abs(s - settings.fontScale) < 0.01);
+    setFontScale(scales[(idx + 1) % scales.length]);
+  };
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}
+    >
+      {/* Header */}
+      <Text style={{ color: colors.primary, fontSize: fs(13), fontWeight: '800' }}>
+        {prayer.deity.toUpperCase()}
+      </Text>
+      <Text style={{ color: colors.text, fontSize: fs(26), fontWeight: '800', marginTop: 2 }}>
+        {prayer.title}
+      </Text>
+      <View style={styles.metaRow}>
+        <Badge text={prayer.category} />
+        <Badge text={prayer.original_language} />
+        <Badge text={formatDuration(prayer.duration)} />
+      </View>
+
+      {/* Action bar */}
+      <View style={styles.actions}>
+        <ActionButton
+          icon={<Heart size={fs(20)} color={fav ? colors.onPrimary : colors.text} fill={fav ? colors.onPrimary : 'transparent'} />}
+          label={fav ? 'Saved' : 'Save'}
+          active={fav}
+          onPress={() => toggleFavorite(prayer.id)}
+        />
+        <ActionButton icon={<Share2 size={fs(20)} color={colors.text} />} label="Share" onPress={onShare} />
+        <ActionButton
+          icon={copied ? <Check size={fs(20)} color={colors.text} /> : <Copy size={fs(20)} color={colors.text} />}
+          label={copied ? 'Copied' : 'Copy'}
+          onPress={onCopy}
+        />
+        <ActionButton icon={<Type size={fs(20)} color={colors.text} />} label="Font" onPress={bumpFont} />
+        <ActionButton
+          icon={isDark ? <Sun size={fs(20)} color={colors.text} /> : <Moon size={fs(20)} color={colors.text} />}
+          label={isDark ? 'Light' : 'Dark'}
+          onPress={() => setThemeMode(isDark ? 'light' : 'dark')}
+        />
+      </View>
+
+      {/* Original script */}
+      <Card>
+        <Text style={{ color: colors.text, fontSize: fs(22), lineHeight: fs(36), fontWeight: '600' }}>
+          {prayer.original_text}
+        </Text>
+      </Card>
+
+      <Section title="Transliteration">
+        <Text style={{ color: colors.text, fontSize: fs(16), lineHeight: fs(26), fontStyle: 'italic' }}>
+          {prayer.transliteration}
+        </Text>
+      </Section>
+
+      <Section title="Translation">
+        <Text style={{ color: colors.text, fontSize: fs(16), lineHeight: fs(26) }}>
+          {prayer.english_translation}
+        </Text>
+      </Section>
+
+      <Section title="Meaning">
+        <Body>{prayer.meaning}</Body>
+      </Section>
+
+      <Section title="Benefits">
+        <Body>{prayer.benefits}</Body>
+      </Section>
+
+      <Section title="When to Recite">
+        <Body>{prayer.when_to_recite}</Body>
+      </Section>
+
+      <Section title="Source">
+        <Body>
+          {prayer.source_book}
+          {prayer.chapter ? `, ${prayer.chapter}` : ''}
+          {prayer.verse ? ` (${prayer.verse})` : ''}
+          {prayer.source ? ` — ${prayer.source}` : ''}
+        </Body>
+      </Section>
+
+      {related.length > 0 && (
+        <>
+          <Text style={{ color: colors.text, fontSize: fs(18), fontWeight: '800', marginTop: spacing.xl, marginBottom: spacing.md }}>
+            Related Prayers
+          </Text>
+          {related.map((p) => (
+            <PrayerCard key={p.id} prayer={p} compact onPress={() => nav.push('Prayer', { id: p.id })} />
+          ))}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function buildShareText(p: Prayer): string {
+  return [
+    p.title,
+    '',
+    p.original_text,
+    '',
+    p.transliteration,
+    '',
+    p.english_translation,
+    '',
+    `Source: ${p.source_book}${p.verse ? ` (${p.verse})` : ''}`,
+    '',
+    'via Shruti',
+  ].join('\n');
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const { colors, fs } = useTheme();
+  return (
+    <View style={{ marginTop: spacing.xl }}>
+      <Text style={{ color: colors.textMuted, fontSize: fs(13), fontWeight: '800', letterSpacing: 0.5, marginBottom: spacing.sm }}>
+        {title.toUpperCase()}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+function Body({ children }: { children: React.ReactNode }) {
+  const { colors, fs } = useTheme();
+  return <Text style={{ color: colors.text, fontSize: fs(16), lineHeight: fs(26) }}>{children}</Text>;
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        backgroundColor: colors.surface,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: radius.lg,
+        padding: spacing.lg,
+        marginTop: spacing.xl,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+function Badge({ text }: { text: string }) {
+  const { colors, fs } = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
+      <Text style={{ color: colors.textMuted, fontSize: fs(12), fontWeight: '600' }}>{text}</Text>
+    </View>
+  );
+}
+
+function ActionButton({
+  icon,
+  label,
+  onPress,
+  active = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+}) {
+  const { colors, fs } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.action,
+        {
+          backgroundColor: active ? colors.primary : colors.surface,
+          borderColor: active ? colors.primary : colors.border,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+    >
+      {icon}
+      <Text style={{ color: active ? colors.onPrimary : colors.text, fontSize: fs(11), fontWeight: '600', marginTop: 2 }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  action: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+});
+
+
+===== FILE: src/screens/FavoritesScreen.tsx =====
+
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Heart } from 'lucide-react-native';
+import { PrayerCard } from '@/components/PrayerCard';
+import { useTheme } from '@/theme/useTheme';
+import { useApp } from '@/store/AppContext';
+import { useNav } from '@/navigation/useNav';
+import { spacing } from '@/theme/colors';
+import { getPrayerById } from '@/data';
+
+export function FavoritesScreen() {
+  const { colors, fs } = useTheme();
+  const { favorites } = useApp();
+  const nav = useNav();
+  const insets = useSafeAreaInsets();
+
+  const prayers = favorites
+    .map(getPrayerById)
+    .filter((p): p is NonNullable<typeof p> => !!p);
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg, paddingTop: insets.top + spacing.lg }]}>
+      <Text style={{ color: colors.text, fontSize: fs(28), fontWeight: '800', paddingHorizontal: spacing.lg, marginBottom: spacing.md }}>
+        Favorites
+      </Text>
+      {prayers.length === 0 ? (
+        <View style={styles.empty}>
+          <Heart size={fs(40)} color={colors.textMuted} />
+          <Text style={{ color: colors.text, fontSize: fs(17), fontWeight: '700', marginTop: spacing.md }}>
+            No favorites yet
+          </Text>
+          <Text style={{ color: colors.textMuted, fontSize: fs(14), textAlign: 'center', marginTop: spacing.xs }}>
+            Tap the heart on any prayer to save it here for offline access.
+          </Text>
+        </View>
+      ) : (
+        <FlashList
+          data={prayers}
+          keyExtractor={(p) => p.id}
+          estimatedItemSize={140}
+          contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl }}
+          renderItem={({ item }) => (
+            <PrayerCard prayer={item} onPress={() => nav.navigate('Prayer', { id: item.id })} />
+          )}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+});
+
+
+===== FILE: src/screens/BrowseScreen.tsx =====
+
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Chip } from '@/components/Chip';
+import { useTheme } from '@/theme/useTheme';
+import { useNav } from '@/navigation/useNav';
+import { spacing } from '@/theme/colors';
+import { BROWSE_SECTIONS } from '@/data/taxonomy';
+
+export function BrowseScreen() {
+  const { colors, fs } = useTheme();
+  const nav = useNav();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{
+        padding: spacing.lg,
+        paddingTop: insets.top + spacing.lg,
+        paddingBottom: spacing.xxl,
+      }}
+    >
+      <Text style={{ color: colors.text, fontSize: fs(28), fontWeight: '800', marginBottom: spacing.md }}>
+        Browse
+      </Text>
+
+      {BROWSE_SECTIONS.map((section) => (
+        <View key={section.title} style={{ margintop: spacing.lg } as any}>
+          <Text style={{ color: colors.textMuted, fontSize: fs(13), fontWeight: '800', letterSpacing: 0.5, marginTop: spacing.xl, marginBottom: spacing.md }}>
+            {section.title.toUpperCase()}
+          </Text>
+          <View style={styles.wrap}>
+            {section.values.map((value) => (
+              <Chip
+                key={value}
+                label={capitalize(value)}
+                onPress={() => nav.navigate('Browse', { type: section.type, value })}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+const styles = StyleSheet.create({
+  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+});
+
+
+===== FILE: src/screens/BrowseListScreen.tsx =====
+
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { PrayerCard } from '@/components/PrayerCard';
+import { useTheme } from '@/theme/useTheme';
+import { useNav } from '@/navigation/useNav';
+import { spacing } from '@/theme/colors';
+import { filterPrayers, SearchOptions } from '@/search/searchEngine';
+import type { Prayer } from '@/types/prayer';
+import type { StackProps } from '@/navigation/types';
+
+export function BrowseListScreen({ route }: StackProps<'Browse'>) {
+  const { colors, fs } = useTheme();
+  const nav = useNav();
+  const { type, value } = route.params;
+
+  const opts: SearchOptions = React.useMemo(() => {
+    switch (type) {
+      case 'category':
+        return { category: value };
+      case 'deity':
+        return { deity: value };
+      case 'language':
+        return { language: value };
+      case 'difficulty':
+        return { difficulty: value as Prayer['difficulty'] };
+    }
+  }, [type, value]);
+
+  const prayers = React.useMemo(() => filterPrayers(opts), [opts]);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {prayers.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={{ color: colors.textMuted, fontSize: fs(15), textAlign: 'center' }}>
+            No prayers here yet. As the library grows, this section will fill in.
+          </Text>
+        </View>
+      ) : (
+        <FlashList
+          data={prayers}
+          keyExtractor={(p) => p.id}
+          estimatedItemSize={140}
+          contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}
+          renderItem={({ item }) => (
+            <PrayerCard prayer={item} onPress={() => nav.navigate('Prayer', { id: item.id })} />
+          )}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+});
+
+
+===== FILE: src/screens/SettingsScreen.tsx =====
+
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Chip } from '@/components/Chip';
+import { useTheme } from '@/theme/useTheme';
+import { useApp, ThemeMode } from '@/store/AppContext';
+import { spacing } from '@/theme/colors';
+import { PRAYERS } from '@/data';
+
+const THEME_OPTIONS: { label: string; value: ThemeMode }[] = [
+  { label: 'System', value: 'system' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+];
+
+const FONT_OPTIONS: { label: string; value: number }[] = [
+  { label: 'Small', value: 0.9 },
+  { label: 'Default', value: 1 },
+  { label: 'Large', value: 1.15 },
+  { label: 'Larger', value: 1.3 },
+];
+
+export function SettingsScreen() {
+  const { colors, fs } = useTheme();
+  const { settings, setThemeMode, setFontScale } = useApp();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.lg, paddingBottom: spacing.xxl }}
+    >
+      <Text style={{ color: colors.text, fontSize: fs(28), fontWeight: '800', marginBottom: spacing.lg }}>
+        Settings
+      </Text>
+
+      <Label>APPEARANCE</Label>
+      <View style={styles.row}>
+        {THEME_OPTIONS.map((o) => (
+          <Chip
+            key={o.value}
+            label={o.label}
+            selected={settings.themeMode === o.value}
+            onPress={() => setThemeMode(o.value)}
+          />
+        ))}
+      </View>
+
+      <Label>TEXT SIZE</Label>
+      <View style={styles.row}>
+        {FONT_OPTIONS.map((o) => (
+          <Chip
+            key={o.value}
+            label={o.label}
+            selected={Math.abs(settings.fontScale - o.value) < 0.01}
+            onPress={() => setFontScale(o.value)}
+          />
+        ))}
+      </View>
+
+      <Label>ABOUT</Label>
+      <Text style={{ color: colors.textMuted, fontSize: fs(14), lineHeight: fs(22) }}>
+        Shruti is a fully offline library of {PRAYERS.length} authentic Hindu prayers, each with
+        source citations. Search runs entirely on your device — no internet, no accounts, no
+        tracking. Every prayer is drawn from traditional scriptures; none are machine-generated.
+      </Text>
+    </ScrollView>
+  );
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  const { colors, fs } = useTheme();
+  return (
+    <Text
+      style={{
+        color: colors.textMuted,
+        fontSize: fs(13),
+        fontWeight: '800',
+        letterSpacing: 0.5,
+        marginTop: spacing.xl,
+        marginBottom: spacing.md,
+      }}
+    >
+      {children}
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
+});

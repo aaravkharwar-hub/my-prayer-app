@@ -1,0 +1,121 @@
+[
+  {
+    "id": "vedic-gayatri",
+    "title": "Gayatri Mantra",
+    "deity": "Savitr (Gayatri)",
+    "category": "Education",
+    "tags": [
+      "wisdom", "knowledge", "intelligence", "focus", "concentration", "students",
+      "student", "exam", "clarity", "light", "morning", "meditation", "success", "learning"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ भूर्भुवः स्वः ।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि ।\nधियो यो नः प्रचोदयात् ॥",
+    "transliteration": "Oṃ bhūr bhuvaḥ svaḥ,\ntat savitur vareṇyaṃ bhargo devasya dhīmahi,\ndhiyo yo naḥ pracodayāt.",
+    "english_translation": "Om. Earth, atmosphere, heavens. Let us meditate upon that most excellent radiance of the divine Sun (Savitr); may it illumine and inspire our understanding.",
+    "meaning": "The revered Gayatri, a prayer for the awakening and guidance of the intellect. Addressed to the light of the divine Sun, it asks that our thought be illumined.",
+    "when_to_recite": "At dawn and dusk (sandhya), before study, or as daily meditation.",
+    "benefits": "Traditionally invoked for clarity of mind, wisdom and inspired understanding.",
+    "source": "Rishi Vishvamitra (Vedic)",
+    "source_book": "Rig Veda",
+    "chapter": "Mandala 3",
+    "verse": "62.10",
+    "difficulty": "medium",
+    "duration": 30,
+    "audio": null
+  },
+  {
+    "id": "shanti-sarve-bhavantu",
+    "title": "Om Sarve Bhavantu Sukhinah",
+    "deity": "Universal",
+    "category": "Peace",
+    "tags": [
+      "peace", "wellbeing", "compassion", "goodwill", "world", "family", "blessing",
+      "harmony", "healing", "closing", "everyone", "shanti"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ।\nसर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ।\nॐ शान्तिः शान्तिः शान्तिः ॥",
+    "transliteration": "Oṃ sarve bhavantu sukhinaḥ sarve santu nirāmayāḥ,\nsarve bhadrāṇi paśyantu mā kaścid duḥkhabhāg bhavet,\nOṃ śāntiḥ śāntiḥ śāntiḥ.",
+    "english_translation": "Om. May all be happy, may all be free from illness. May all see what is auspicious, may no one suffer. Om, peace, peace, peace.",
+    "meaning": "A universal prayer of goodwill for the happiness and health of all beings, without exception. Commonly recited to close prayers and gatherings.",
+    "when_to_recite": "To close a prayer or meditation, for the wellbeing of others, or for world peace.",
+    "benefits": "Cultivates compassion and goodwill; a gentle blessing for all beings and a peaceful close to practice.",
+    "source": "Vedic peace invocation (Shanti Mantra)",
+    "source_book": "Vedic tradition",
+    "difficulty": "medium",
+    "duration": 30,
+    "audio": null
+  },
+  {
+    "id": "upanishad-asato-ma",
+    "title": "Asato Ma Sad Gamaya",
+    "deity": "Universal",
+    "category": "Peace",
+    "tags": [
+      "peace", "truth", "light", "fear", "death", "clarity", "guidance", "hope",
+      "mourning", "grief", "immortality", "shanti"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ असतो मा सद्गमय ।\nतमसो मा ज्योतिर्गमय ।\nमृत्योर्मा अमृतं गमय ।\nॐ शान्तिः शान्तिः शान्तिः ॥",
+    "transliteration": "Oṃ asato mā sad gamaya,\ntamaso mā jyotir gamaya,\nmṛtyor mā amṛtaṃ gamaya,\nOṃ śāntiḥ śāntiḥ śāntiḥ.",
+    "english_translation": "Om. Lead me from the unreal to the real; from darkness to light; from death to immortality. Om, peace, peace, peace.",
+    "meaning": "One of the best-loved Upanishadic prayers — a longing to move from illusion to truth, from ignorance to light, from mortality to the deathless. A comfort in grief and uncertainty.",
+    "when_to_recite": "In times of grief, fear or uncertainty; as a meditation on truth; to close prayers.",
+    "benefits": "Brings solace and hope, steadies the mind in loss, and turns it toward light and truth.",
+    "source": "Vedic (Pavamana Mantra)",
+    "source_book": "Brihadaranyaka Upanishad",
+    "chapter": "1",
+    "verse": "3.28",
+    "difficulty": "medium",
+    "duration": 28,
+    "audio": null
+  },
+  {
+    "id": "daily-karagre-vasate",
+    "title": "Karagre Vasate Lakshmi",
+    "deity": "Universal",
+    "category": "Daily Life",
+    "tags": [
+      "morning", "wake", "waking", "daily", "gratitude", "start", "auspicious",
+      "prosperity", "blessing", "routine"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "कराग्रे वसते लक्ष्मीः करमध्ये सरस्वती ।\nकरमूले तु गोविन्दः प्रभाते करदर्शनम् ॥",
+    "transliteration": "Karāgre vasate lakṣmīḥ karamadhye sarasvatī,\nkaramūle tu govindaḥ prabhāte karadarśanam.",
+    "english_translation": "At the tip of the hands dwells Lakshmi; in the middle, Saraswati; at the base, Govinda (Vishnu). Thus in the morning one should look upon one's hands.",
+    "meaning": "A gentle verse recited on first waking, while gazing at one's own palms — a reminder that the means to prosperity (Lakshmi), knowledge (Saraswati) and grace (Govinda) lie in one's own hands and effort.",
+    "when_to_recite": "On first waking, before rising from bed, gazing at the palms of the hands.",
+    "benefits": "Sets a grateful, auspicious tone for the day and a mindful start to the morning.",
+    "source": "Traditional morning prayer (Pratah Smarana)",
+    "source_book": "Traditional Nitya Prayer",
+    "difficulty": "short",
+    "duration": 18,
+    "audio": null
+  },
+  {
+    "id": "refuge-twameva-mata",
+    "title": "Twameva Mata Cha Pita Twameva",
+    "deity": "Universal",
+    "category": "Protection",
+    "tags": [
+      "protection", "refuge", "surrender", "comfort", "family", "fear", "anxiety",
+      "support", "trust", "everything", "closing"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "त्वमेव माता च पिता त्वमेव\nत्वमेव बन्धुश्च सखा त्वमेव ।\nत्वमेव विद्या द्रविणं त्वमेव\nत्वमेव सर्वं मम देवदेव ॥",
+    "transliteration": "Tvameva mātā ca pitā tvameva,\ntvameva bandhuśca sakhā tvameva,\ntvameva vidyā draviṇaṃ tvameva,\ntvameva sarvaṃ mama devadeva.",
+    "english_translation": "You alone are my mother and my father; you alone are my kinsman and my friend; you alone are my knowledge and my wealth; you are my everything, O God of gods.",
+    "meaning": "A verse of complete trust and surrender, offering the whole of one's life and relationships to the Divine. A source of comfort in loneliness or fear.",
+    "when_to_recite": "In times of fear, loneliness or difficulty; as a closing prayer of surrender.",
+    "benefits": "Brings comfort and a sense of refuge; steadies the heart by placing trust in the Divine.",
+    "source": "Pandava Gita tradition",
+    "source_book": "Pandava Gita",
+    "difficulty": "short",
+    "duration": 24,
+    "audio": null
+  }
+]

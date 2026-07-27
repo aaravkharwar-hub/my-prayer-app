@@ -1,0 +1,48 @@
+[
+  {
+    "id": "vishnu-om-namo-narayanaya",
+    "title": "Om Namo Narayanaya",
+    "deity": "Vishnu",
+    "category": "Peace",
+    "tags": [
+      "peace", "surrender", "chant", "japa", "protection", "refuge", "calm",
+      "daily", "meditation", "eight syllables"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "ॐ नमो नारायणाय ॥",
+    "transliteration": "Oṃ Namo Nārāyaṇāya.",
+    "english_translation": "Om. Salutations to Narayana (Vishnu), the refuge of all beings.",
+    "meaning": "The Ashtakshara — the eight-syllable mantra of Vishnu-Narayana, the sustainer who rests upon the cosmic waters. A mantra of refuge and surrender.",
+    "when_to_recite": "As daily japa, in times of difficulty when seeking refuge, or as a settling practice before sleep.",
+    "benefits": "Cultivates surrender and inner security, steadies the emotions, and invites protection.",
+    "source": "Vedic / Vaishnava tradition",
+    "source_book": "Narayana Upanishad tradition",
+    "difficulty": "short",
+    "duration": 7,
+    "audio": null
+  },
+  {
+    "id": "vishnu-shantakaram",
+    "title": "Shantakaram Bhujagashayanam",
+    "deity": "Vishnu",
+    "category": "Peace",
+    "tags": [
+      "peace", "calm", "anxiety", "sleep", "protection", "meditation", "prosperity",
+      "wellbeing", "evening", "surrender"
+    ],
+    "original_language": "Sanskrit",
+    "script": "Devanagari",
+    "original_text": "शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं\nविश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।\nलक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं\nवन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥",
+    "transliteration": "Śāntākāraṃ bhujagaśayanaṃ padmanābhaṃ sureśaṃ,\nviśvādhāraṃ gaganasadṛśaṃ meghavarṇaṃ śubhāṅgam,\nlakṣmīkāntaṃ kamalanayanaṃ yogibhir dhyānagamyaṃ,\nvande viṣṇuṃ bhavabhayaharaṃ sarvalokaikanātham.",
+    "english_translation": "I bow to Vishnu — of peaceful form, resting on the serpent Shesha, from whose navel springs the lotus, lord of the gods; the support of the universe, vast as the sky, dark as a cloud, of auspicious limbs; the beloved of Lakshmi, lotus-eyed, attainable by yogis in meditation; the remover of the fears of worldly existence, the one lord of all the worlds.",
+    "meaning": "A serene meditation-verse (dhyana shloka) picturing Vishnu at rest, radiating peace. Often recited at the close of worship.",
+    "when_to_recite": "In the evening, at the end of prayers, or before sleep to settle the mind.",
+    "benefits": "Instills deep calm, dissolves worldly fear and anxiety, and prepares the mind for rest or meditation.",
+    "source": "Traditional Vishnu Dhyana Shloka",
+    "source_book": "Vishnu Dhyanam",
+    "difficulty": "medium",
+    "duration": 50,
+    "audio": null
+  }
+]
