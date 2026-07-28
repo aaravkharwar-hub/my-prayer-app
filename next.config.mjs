@@ -1,8 +1,11 @@
 /** @type {import('next').NextConfig} */
 
-// The site is published under https://aaravk.in/shruti, so every asset and route
-// is prefixed with /shruti. Override with BASE_PATH="" to build for the root.
-const basePath = process.env.BASE_PATH ?? '/shruti';
+// Served at the domain root by default (Vercel, Netlify, `next start`, local
+// preview). Only the aaravk.in deploy lives under a subpath, so that build opts
+// in explicitly with BASE_PATH="/shruti". Defaulting this to '/shruti' breaks
+// every root-hosted deploy: assets resolve to /shruti/_next/... and 404, which
+// renders the page with no CSS and no hydration.
+const basePath = process.env.BASE_PATH ?? '';
 
 const nextConfig = {
   reactStrictMode: true,
